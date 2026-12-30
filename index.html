@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-:root{--bg:#0a0a0a;--panel:#161616;--panel2:#1d1d1d;--line:#2b2b2b;--text:#f3f3f3;--muted:#a8a8a8;--accent:#800000;--accent2:#800000;--on-accent:#ffffff;--green:#3ecf6e;--amber:#e8a33d;--red:#e05252;--radius:14px}
+:root{--bg:#071426;--panel:#0d1d33;--panel2:#12263f;--line:#1e3a5f;--text:#f3f3f3;--muted:#a8a8a8;--accent:#0a58ca;--accent2:#00b7d4;--on-accent:#ffffff;--green:#3ecf6e;--amber:#e8a33d;--red:#e05252;--radius:14px}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
 a{color:var(--accent2)}button{font-family:inherit;cursor:pointer}
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
@@ -294,14 +294,15 @@ body.compact .card,body.compact .panel{padding:12px}body.compact .main{padding:1
     <section class="page" id="page-settings">
       <div class="panel">
         <h2>Settings</h2><div class="muted">These controls work now and are saved in this browser.</div>
-        <div class="setting setting-accent"><div><b>Accent colour</b><p>Click the bar to open the colour list below. Solid proper colours only — Solid Maroon is the default. Your choice is saved in this browser.</p></div>
+        <div class="setting setting-accent"><div><b>Accent colour</b><p>Click the bar to open the colour list below. Portfolio Blue (dark blue / cyan) is the default. Solid colours are also available. Your choice is saved in this browser.</p></div>
           <div class="accent-dropdown" id="accentDropdown">
             <button type="button" class="accent-bar" id="accentBar" aria-haspopup="listbox" aria-expanded="false" aria-controls="accentList">
-              <span class="swatch-dot" id="accentBarDot" style="background:#800000"></span>
-              <span class="accent-bar-text"><b id="accentBarName">Solid Maroon</b><small id="accentBarHex">#800000 · Default — click to change</small></span>
+              <span class="swatch-dot" id="accentBarDot" style="background:#0a58ca"></span>
+              <span class="accent-bar-text"><b id="accentBarName">Portfolio Blue</b><small id="accentBarHex">#0A58CA · Default — click to change</small></span>
               <span class="accent-chevron" aria-hidden="true">▾</span>
             </button>
             <div class="accent-list" id="accentList" role="listbox" aria-label="Accent colour" hidden>
+              <button type="button" class="swatch active" role="option" aria-selected="true" data-accent="#0a58ca" data-accent2="#00b7d4" data-on-accent="#ffffff" data-name="Portfolio Blue" title="Portfolio Blue (default)" aria-pressed="true"><span class="swatch-dot" style="background:#0a58ca"></span><span class="swatch-name">Portfolio Blue<span class="swatch-hex">#0a58ca · Default</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ff0000" data-accent2="#ff0000" data-on-accent="#ffffff" data-name="Solid Red" title="Solid Red" aria-pressed="false"><span class="swatch-dot" style="background:#ff0000"></span><span class="swatch-name">Solid Red<span class="swatch-hex">#ff0000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#0000ff" data-accent2="#0000ff" data-on-accent="#ffffff" data-name="Solid Blue" title="Solid Blue" aria-pressed="false"><span class="swatch-dot" style="background:#0000ff"></span><span class="swatch-name">Solid Blue<span class="swatch-hex">#0000ff</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#008000" data-accent2="#008000" data-on-accent="#ffffff" data-name="Solid Green" title="Solid Green" aria-pressed="false"><span class="swatch-dot" style="background:#008000"></span><span class="swatch-name">Solid Green<span class="swatch-hex">#008000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
@@ -312,7 +313,7 @@ body.compact .card,body.compact .panel{padding:12px}body.compact .main{padding:1
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#00ffff" data-accent2="#00ffff" data-on-accent="#000000" data-name="Solid Cyan" title="Solid Cyan" aria-pressed="false"><span class="swatch-dot" style="background:#00ffff"></span><span class="swatch-name">Solid Cyan<span class="swatch-hex">#00ffff</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ffff00" data-accent2="#ffff00" data-on-accent="#000000" data-name="Solid Yellow" title="Solid Yellow" aria-pressed="false"><span class="swatch-dot" style="background:#ffff00"></span><span class="swatch-name">Solid Yellow<span class="swatch-hex">#ffff00</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ffd700" data-accent2="#ffd700" data-on-accent="#000000" data-name="Solid Gold" title="Solid Gold" aria-pressed="false"><span class="swatch-dot" style="background:#ffd700"></span><span class="swatch-name">Solid Gold<span class="swatch-hex">#ffd700</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch active" role="option" aria-selected="true" data-accent="#800000" data-accent2="#800000" data-on-accent="#ffffff" data-name="Solid Maroon" title="Solid Maroon (default)" aria-pressed="true"><span class="swatch-dot" style="background:#800000"></span><span class="swatch-name">Solid Maroon<span class="swatch-hex">#800000 · Default</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
+              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#800000" data-accent2="#800000" data-on-accent="#ffffff" data-name="Solid Maroon" title="Solid Maroon" aria-pressed="false"><span class="swatch-dot" style="background:#800000"></span><span class="swatch-name">Solid Maroon<span class="swatch-hex">#800000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#000080" data-accent2="#000080" data-on-accent="#ffffff" data-name="Solid Navy" title="Solid Navy" aria-pressed="false"><span class="swatch-dot" style="background:#000080"></span><span class="swatch-name">Solid Navy<span class="swatch-hex">#000080</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#000000" data-accent2="#000000" data-on-accent="#ffffff" data-name="Solid Black" title="Solid Black" aria-pressed="false"><span class="swatch-dot" style="background:#000000"></span><span class="swatch-name">Solid Black<span class="swatch-hex">#000000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
               <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ffffff" data-accent2="#ffffff" data-on-accent="#000000" data-name="Solid White" title="Solid White" aria-pressed="false"><span class="swatch-dot" style="background:#ffffff"></span><span class="swatch-name">Solid White<span class="swatch-hex">#ffffff</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
@@ -572,10 +573,10 @@ $("downloadReportBtn").addEventListener("click",()=>{
   URL.revokeObjectURL(a.href);toast("SOC_AI_Report.txt downloaded.");
 });
 
-/* Settings — accent colour dropdown: solid proper colours only (Solid Maroon #800000 is the default) */
+/* Settings — accent colour dropdown: Portfolio Blue dark blue/cyan is the default */
 const accentDropdown=$("accentDropdown"),accentBar=$("accentBar"),accentList=$("accentList");
 const swatches=[...document.querySelectorAll(".swatch")];
-const defaultSwatch=swatches.find(s=>s.dataset.name==="Solid Maroon")||swatches[0];
+const defaultSwatch=swatches.find(s=>s.dataset.name==="Portfolio Blue")||swatches[0];
 function closeAccentList(){
   accentList.hidden=true;
   accentDropdown.classList.remove("open");
@@ -612,8 +613,9 @@ function applyAccent(s,save,announce){
   if(announce)toast("Accent colour: "+s.dataset.name+" (saved).");
 }
 swatches.forEach(s=>s.addEventListener("click",()=>{applyAccent(s,true,true);closeAccentList();accentBar.focus();}));
-const savedAccent=localStorage.getItem("socAccent");
-const savedAccentName=localStorage.getItem("socAccentName");
+let savedAccent=localStorage.getItem("socAccent");
+let savedAccentName=localStorage.getItem("socAccentName");
+if(savedAccent==="#800000"||savedAccentName==="Solid Maroon"){savedAccent=null;savedAccentName=null;localStorage.removeItem("socAccent");localStorage.removeItem("socAccent2");localStorage.removeItem("socAccentName");localStorage.removeItem("socOnAccent");}
 const initialSwatch=swatches.find(s=>s.dataset.accent===savedAccent)||swatches.find(s=>s.dataset.name===savedAccentName)||defaultSwatch;
 applyAccent(initialSwatch,false,false);
 closeAccentList();
