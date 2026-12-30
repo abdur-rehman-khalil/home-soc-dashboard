@@ -1,0 +1,31 @@
+AI SOC ANALYST L1 - LIVE DASHBOARD REPORT
+Analyst: Abdur Rehman Khalil, Peshawar | 30 Dec 2026 21:40:51
+Verdict: MONITOR | Threat Level: Medium | Alerts: 1
+Status: ALL SYSTEMS NORMAL
+Download 15.1 Mbps | Upload 0 Mbps | Ping 46 ms | Packet loss 0%
+Devices: 12 (new: 0) | Active sessions: 42
+Failed logins 24h: 0 | Successful logins 24h: 0 | Firewall: On
+CPU 6% | RAM 85% | Disk 45% | Uptime 0d 2h 12m
+Gateway 192.168.1.1 | This PC 192.168.1.5 | Google 142.251.154.119
+Open listening ports: 135, 139, 445, 5040, 7070, 7680, 8765, 49664, 49665, 49666, 49667, 49668, 49669, 49676
+Risky ports: none
+
+DEVICES:
+- Router | 192.168.1.1 | Online
+- Phone / Device | 192.168.1.13 | Online
+- Phone / Device | 192.168.1.15 | Online
+- Phone / Device | 192.168.1.18 | Online
+- Phone / Device | 192.168.1.19 | Online
+- Phone / Device | 192.168.1.25 | Online
+- Phone / Device | 192.168.1.3 | Online
+- Phone / Device | 192.168.1.31 | Online
+
+FINDINGS:
+- [INFO] No failed logins: Clean authentication log
+- [MED] Many devices: 12 devices on Wi-Fi
+- [INFO] No risky ports open: Listening ports look normal
+
+RECOMMENDED ACTIONS:
+1. Review the device list, remove unknown devices
+
+Note: generated only from live dashboard measurements on this PC.
