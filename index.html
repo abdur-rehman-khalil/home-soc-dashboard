@@ -1,632 +1,514 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Home SOC Dashboard — Abdur Rehman Khalil</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-:root{--bg:#071426;--panel:#0d1d33;--panel2:#12263f;--line:#1e3a5f;--text:#f3f3f3;--muted:#a8a8a8;--accent:#0a58ca;--accent2:#00b7d4;--on-accent:#ffffff;--green:#3ecf6e;--amber:#e8a33d;--red:#e05252;--radius:14px}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
-a{color:var(--accent2)}button{font-family:inherit;cursor:pointer}
-.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+:root{--navy:#071c33;--navy2:#0a2a4a;--blue:#0a58ca;--cyan:#00b7d4;--bg:#e9eff6;--line:#d5e0ec;--text:#10243c;--mut:#6b7f96;--green:#16a34a;--amber:#d97706;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+button{font-family:inherit;cursor:pointer}input,select{font-family:inherit}
+.app{display:grid;grid-template-columns:282px 1fr;min-height:100vh}
 /* Sidebar */
-.sidebar{background:#0d0d0d;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
-.logo{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:10px 8px 22px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.sidebar{background:var(--navy);color:#dbe7f5;padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #1d3d5f;padding-bottom:18px}
+.logo .s{width:46px;height:46px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
+.logo b{color:#fff;font-size:21px;line-height:1.2;display:block}.logo small{letter-spacing:1.2px;color:#8fb0d1;font-size:10px;font-weight:700}
+.group{font-size:11px;letter-spacing:1.4px;color:#7fa3c7;font-weight:800;margin:22px 8px 8px}
+.nav{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:1px solid transparent;color:#dbe7f5;padding:12px 13px;border-radius:10px;font-size:16px;margin:2px 0}
+.nav:hover{background:#0e2c4c}.nav.active{background:var(--blue);color:#fff;font-weight:700}
+.nav.sim{border-color:var(--cyan);color:#fff;font-weight:700}.nav .dot{width:8px;height:8px;border-radius:50%;background:#7fa3c7;flex:none}.nav.active .dot,.nav.sim .dot{background:var(--cyan)}
+.pill{margin-left:auto;background:#173d63;color:#cfe2f5;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.new{background:var(--cyan);color:#04263a}
+.side-foot{margin-top:auto;background:#0a2a4a;border:1px solid #1d4a73;border-radius:12px;padding:15px}
+.side-foot .row{display:flex;gap:11px;align-items:center}.avatar{width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+.side-foot b{color:#fff;font-size:14px}.side-foot small{color:#9dbbd8;display:block;margin-top:2px}
+.side-foot .sub{color:#8fb0d1;font-size:12px;margin-top:3px}
+/* Header + main */
+.main{min-width:0}.topbar{background:var(--navy);color:#fff;padding:20px 28px;display:flex;justify-content:space-between;gap:22px;align-items:flex-start}
+.topbar h1{margin:0;font-size:36px}.topbar .sub{color:#a9c4de;font-size:16px;margin-top:5px}.topbar .who{font-weight:800;margin-top:4px}
+.top-right{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end;padding-top:8px}
+.search{width:340px;max-width:100%;border-radius:999px;border:1px solid #33587e;background:#0a2a4a;color:#fff;padding:13px 20px;font-size:15px;outline:none}
+.search::placeholder{color:#9dbbd8}.live{border:2px solid #22c55e;color:#4ade80;border-radius:999px;padding:9px 16px;font-weight:800}
+.date{font-weight:700;white-space:nowrap}.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-weight:800;font-size:15px}
+.btn.cyan{background:var(--cyan);color:#04263a}.btn.ghost{background:transparent;border:1px solid #4a6d91;color:#fff}
+.content{padding:22px 28px 34px}.page{display:none}.page.active{display:block}
+/* KPI — dark blue blocks (final) */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.kpi{background:var(--navy2);color:#fff;border-radius:12px;padding:16px 18px 14px;border-top:5px solid var(--cyan);position:relative;overflow:hidden;min-height:104px}
+.kpi:nth-child(2){border-top-color:var(--blue)}.kpi:nth-child(4),.kpi:nth-child(6){border-top-color:#e07b00}.kpi:nth-child(5){border-top-color:#22c55e}
+.kpi label{font-size:11px;letter-spacing:1px;color:#a9c4de;font-weight:800}.kpi .v{font-size:32px;font-weight:850;margin:5px 0 2px}.kpi small{color:#a9c4de}
+.kpi svg{position:absolute;right:14px;bottom:16px}
+/* Panels */
+.grid2{display:grid;grid-template-columns:1.9fr 1fr;gap:18px;margin-top:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel>header{background:var(--navy);color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.panel>header h2{margin:0;font-size:21px}.panel>header small{color:#a9c4de;display:block;margin-top:3px}
+.panel .body{padding:18px 20px}.toggle{background:#12365c;border-radius:9px;padding:3px;display:flex}.toggle button{border:0;background:transparent;color:#cfe2f5;padding:8px 16px;border-radius:7px;font-weight:700}.toggle button.on{background:var(--blue);color:#fff}
+.mapwrap{position:relative}.mapwrap img{width:100%;height:360px;object-fit:cover;display:block}.mapwrap.city img{filter:grayscale(.55) brightness(1.12) contrast(.92)}
+.pin{position:absolute;left:36%;top:52%;color:#fff;font-weight:800;text-shadow:0 1px 5px #000}.pin i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--cyan);border:2px solid #fff;margin-right:6px}
+.credit{position:absolute;right:0;bottom:0;background:#000;color:#ddd;font-size:12px;padding:3px 8px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:16px 20px}.stats label{font-size:11px;letter-spacing:.8px;color:var(--mut);font-weight:800}.stats b{display:block;font-size:19px;margin-top:4px}
+.monitor{border:1.5px solid var(--amber);color:#f59e0b;border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.verdict{background:#fff7e8;border:1px solid #f3d19a;border-radius:10px;padding:13px 15px}.verdict b{color:var(--amber)}
+.steps{display:grid;gap:9px;margin:14px 0}.step{display:flex;gap:11px;align-items:center;text-align:left;background:#f4f8fc;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-weight:700;color:var(--text)}
+.step span{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.step small{margin-left:auto;color:var(--mut);font-weight:700;font-size:11px;white-space:nowrap}.step:hover{border-color:var(--blue);background:#eef6ff}.step.report{background:var(--blue);color:#fff;border-color:var(--blue)}.step.report span{background:#fff;color:var(--blue)}.step.report small{color:#d6e9ff}
+.ask{display:flex;gap:10px}.ask input{flex:1;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.answer{display:none;margin-top:12px;background:#eef6ff;border-left:4px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
+.rowline{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf2f8;font-size:14px}.rowline:last-child{border:0}
+.on{color:var(--green);font-weight:800}.ip{color:var(--mut)}
+.badge{display:inline-block;border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:3px 11px;font-size:11px;font-weight:850;min-width:64px;text-align:center}
+.badge.med{border-color:var(--amber);color:var(--amber)}
+.alert{padding:11px 0;border-bottom:1px solid #edf2f8}.alert:last-child{border:0}.alert small{color:var(--mut);display:block;margin:4px 0 0 78px}.alert b{margin-left:12px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:118px;padding-top:8px}.bars i{flex:1;border-radius:5px 5px 0 0;background:#647d95}.bars i:nth-child(even){background:var(--cyan)}
+.donuts{display:flex;justify-content:space-around;text-align:center}.donut{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-weight:850;position:relative}
+.donut:before{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}.donut span{position:relative}
+.small{color:var(--mut);font-size:13px;line-height:1.55}
+/* Simulator — separate professional blocks, same as Devices / Alerts / Bandwidth / System Health */
+.simulator{margin-top:22px;background:transparent;border:0;border-radius:0;overflow:visible}
+.sim-head{background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:14px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.sim-head h2{margin:0;font-size:29px}.sim-head small{color:#a9c4de;display:block;margin-top:5px;font-size:15px}
+.sim-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:18px}
+.sim-row{display:grid;gap:18px;margin-top:18px;align-items:stretch}
+.sim-row.progress-row{grid-template-columns:2fr 1fr}
+.sim-row.three{grid-template-columns:1.25fr 1fr 1fr}
+.sim-row.siem-row{grid-template-columns:1.35fr 1fr 1fr}
+.sim-panel{display:flex;flex-direction:column}
+.sim-panel>header h3{margin:0;font-size:19px;color:#fff}
+.sim-panel>header small{color:#a9c4de;display:block;margin-top:3px;font-size:13px}
+.sim-panel .body{flex:1}
+.sim-panel .body{background:#fff}
+.progress{display:flex;align-items:center;gap:16px;font-size:14px}.track{flex:1;height:12px;background:#dde7f1;border-radius:999px;overflow:hidden}.track i{display:block;height:100%;width:18%;background:var(--cyan);border-radius:999px}
+.sla-list{display:grid;gap:8px}
+.sla-list .rowline{padding:6px 0}
+.sla{color:var(--amber);font-weight:850;white-space:nowrap}
+.card{background:#f7fafd;border:1px solid var(--line);border-radius:14px;padding:18px}.card h3{margin:0 0 14px;font-size:19px}
+.card.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+.incident{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin:10px 0;display:flex;gap:12px;width:100%;text-align:left;color:var(--text)}
+.incident.sel{outline:2px solid var(--blue)}.incident b{display:block}.incident small{color:var(--mut)}
+.pri{color:#fff;border-radius:7px;padding:5px 9px;font-weight:850;height:fit-content}.p1{background:var(--red)}.p2{background:#e07b00}.p3{background:var(--blue)}
+.sev{display:grid;grid-template-columns:82px 1fr 22px;gap:12px;align-items:center;margin:12px 0;font-size:14px}
+.sev .bar{height:11px;background:#dde7f1;border-radius:999px;overflow:hidden}.sev .bar i{display:block;height:100%}
+.monitor-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px}
+.inspect{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--blue);font-weight:700}
+/* SIEM Explorer — structured logs, workflow stepper, scenario grid */
+.siem-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.siem-head h3{margin:0}.siem-sub{color:var(--mut);font-size:13px;margin:5px 0 0;line-height:1.45}
+.live-query{flex:none;color:#0e7490;border:1px solid #a5e3ef;background:#ecfeff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:850;white-space:nowrap}
+.querybar{display:flex;gap:9px;margin:16px 0 12px}
+.querybar input{flex:1;min-width:0;background:#f4f8fc;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;font-family:Consolas,monospace;font-size:13px;outline:none}
+.querybar input:focus{border-color:var(--cyan)}
+.querybar button{flex:none;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:850}
+.siem-logs{display:grid;gap:8px}
+.log{display:grid;grid-template-columns:62px 46px 1fr;gap:10px;align-items:center;background:#f7fafd;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:13px;color:var(--text);line-height:1.4}
+.log time{font-family:Consolas,monospace;color:var(--mut);font-size:12px}
+.log .src{font-family:Consolas,monospace;font-weight:850;color:var(--blue);font-size:12px}
+.log .msg{min-width:0;overflow-wrap:anywhere}
+.siem-section{margin-top:22px}
+.siem-section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:11px}
+.siem-section-head h4{margin:0;font-size:16px;color:var(--text)}
+.siem-section-head small{color:var(--mut);font-size:12px;text-align:right}
+.workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.workflow button{position:relative;background:#f4f8fc;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px 5px 9px;font-weight:850;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.workflow button:not(:last-child):after{display:none;content:"›";position:absolute;right:-9px;top:50%;transform:translateY(-54%);color:#5f86ad;font-size:18px;z-index:1}
+.workflow .wf-num{width:25px;height:25px;border-radius:50%;background:#dbe7f5;color:var(--navy2);display:grid;place-items:center;font-size:12px}
+.workflow .wf-state{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);font-weight:800}
+.workflow button.done{border-color:#86c79b;background:#f0fdf4}.workflow button.done .wf-num{background:var(--green);color:#fff}.workflow button.done .wf-state{color:var(--green)}
+.workflow button.on{background:var(--blue);border-color:var(--cyan);color:#fff}.workflow button.on .wf-num{background:#fff;color:var(--blue)}.workflow button.on .wf-state{color:#bfe9f5}
+.wf-detail{margin-top:11px;background:#eef6ff;border-left:4px solid var(--blue);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;line-height:1.55}
+.wf-detail b{color:var(--navy2)}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.scenario{text-align:left;background:#f7fafd;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px 13px;min-width:0}
+.scenario:hover{border-color:var(--blue)}
+.scenario.on{border-color:var(--blue);background:#eef6ff;box-shadow:inset 0 0 0 1px var(--blue)}
+.scenario .sc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scenario .sc-name{font-weight:850;font-size:14px}
+.scenario .sc-pri{flex:none;font-size:11px;font-weight:850;border-radius:6px;padding:3px 7px;color:#fff}
+.scenario .sc-meta{display:block;color:var(--mut);font-size:12px;line-height:1.45;margin-top:6px}
+@media(max-width:560px){.workflow{grid-template-columns:1fr 1fr}.workflow button:after{display:none}.scenario-grid{grid-template-columns:1fr}.log{grid-template-columns:58px 42px 1fr}}
+.foot{display:flex;justify-content:space-between;gap:16px;margin-top:16px;color:var(--mut);font-size:13px}.foot b{color:var(--blue);white-space:nowrap}
+/* Sub pages */
+.subpage{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px}.subpage h2{margin:0;font-size:28px}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #edf2f8}th{color:var(--mut);font-size:12px;letter-spacing:1px}
+pre{background:var(--navy);color:#dbe7f5;border-radius:12px;padding:20px;overflow:auto;line-height:1.65}
+select,input[type=text]{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--navy);color:#fff;border-radius:12px;padding:15px 18px;box-shadow:0 12px 35px #0004;display:none;z-index:9;font-weight:700}
+@media(max-width:1200px){.kpis,.sim-kpis{grid-template-columns:repeat(3,1fr)}.grid2,.sim-row.three,.sim-row.siem-row,.sim-row.progress-row{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.kpis,.sim-kpis,.grid4{grid-template-columns:1fr 1fr}.topbar{flex-direction:column}.content{padding:16px}}
+/* ===== Unified professional typography — one style throughout (upper + simulator) =====
+   One font family, one heading size/weight for every panel, one body size,
+   darker secondary text so nothing looks light/faded. */
+:root{--mut:#42597a;--text:#0d2138}
+body{font-family:"Segoe UI",Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:var(--text)}
+button,input,select{font-family:inherit}
+/* Every panel heading — Live Map, AI Analyst, Devices, Alerts, Bandwidth,
+   System Health, Shift Progress, SLA, Queue, Severity, Monitoring,
+   SIEM Explorer, Investigation Workflow, Practice Scenarios — identical */
+.panel>header,.sim-panel>header{padding:15px 20px}
+.panel>header h2,.panel>header h3,.sim-panel>header h3,.card h3,.siem-head h3,.siem-section-head h4{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px;line-height:1.3;color:#fff}
+.siem-section-head h4{color:var(--text)}
+.panel>header small,.sim-panel>header small{font-size:13.5px;font-weight:500;color:#bcd4ec;margin-top:3px;line-height:1.45}
+.sim-head h2{font-size:27px;font-weight:700;letter-spacing:.2px}
+.sim-head small{font-size:14.5px;font-weight:500;color:#bcd4ec}
+.topbar h1{font-size:34px;font-weight:700;letter-spacing:.2px}
+.topbar .sub{font-size:15.5px;color:#bcd4ec}.topbar .who{font-size:15.5px}
+/* Body writing — same size and darkness everywhere */
+.panel .body,.sim-panel .body{font-size:15px}
+.rowline,.sev,.monitor-row,.progress,.alert,.incident{font-size:15px}
+.small,.alert small,.incident small,.siem-sub{font-size:13.5px;color:var(--mut);line-height:1.55}
+.incident b,.alert b{font-size:15px;font-weight:700}
+.step{font-size:15px;font-weight:600}.step small{font-size:12px;color:var(--mut)}
+.verdict,.answer{font-size:14.5px;line-height:1.55}
+.stats label{font-size:11.5px;color:var(--mut)}.stats b{font-size:19px;font-weight:700}
+.kpi label{font-size:11.5px;color:#bcd4ec}.kpi small{font-size:13.5px;color:#c9dcf0}
+.kpi .v{font-size:31px;font-weight:800}
+.badge{font-size:11.5px;font-weight:800}
+.inspect{font-size:13.5px;font-weight:700}
+.foot{font-size:13.5px;color:var(--mut)}
+/* SIEM / Workflow / Scenarios — no longer light or smaller than the rest */
+.log{font-size:14px;color:var(--text);font-weight:500}
+.log time{font-size:13px;font-weight:700;color:#42597a}
+.log .src{font-size:13px;font-weight:800;color:var(--blue)}
+.querybar input{font-size:13.5px;font-weight:600;color:var(--text)}
+.querybar button{font-size:14.5px;font-weight:700}
+.workflow button{font-size:14.5px;font-weight:700;color:var(--text)}
+.workflow .wf-state{font-size:10.5px;color:var(--mut)}
+.wf-detail{font-size:14px;line-height:1.6;color:var(--text)}
+.scenario .sc-name{font-size:15px;font-weight:700;color:var(--text)}
+.scenario .sc-meta{font-size:13px;color:var(--mut);line-height:1.5}
+.scenario .sc-pri{font-size:11.5px;font-weight:800}
+.live-query{font-size:12.5px;font-weight:800}
+/* Sidebar + tables + subpages — same family and scale */
+.nav{font-size:15.5px;font-weight:500}.nav.active,.nav.sim{font-weight:700}
+.group{font-size:11.5px}
+.subpage h2{font-size:27px;font-weight:700;letter-spacing:.2px}
+th{font-size:12px;color:var(--mut)}td{font-size:15px}
 
-.logo b{font-size:18px;letter-spacing:.2px;line-height:1.25;display:block;white-space:nowrap}.logo small{display:block;color:var(--muted);font-size:16px;white-space:nowrap;margin-top:3px}
-.nav-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:#d8d8d8;padding:13px 14px;border-radius:10px;font-size:18px}
-.nav-btn:hover{background:#1b1b1b}.nav-btn.active{background:var(--accent);color:var(--on-accent);font-weight:650}
-.nav-btn .dot{width:8px;height:8px;border-radius:50%;background:#555;flex:none}.nav-btn.active .dot{background:#fff}
-.side-foot{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 2px;display:flex;gap:10px;align-items:center}
-.avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:13px}
-.side-foot b{font-size:13px;display:block}.side-foot small{color:var(--muted);font-size:11px}
-/* Main */
-.main{padding:22px 26px 34px;min-width:0}
-.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:16px}
-h1{font-size:30px;margin:0}h2{font-size:19px;margin:0}h3{font-size:15px;margin:0 0 8px}
-.sub{color:var(--muted);font-size:13px;margin-top:5px}
-.top-right{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:18px}
-.search-wrap{position:relative}
-.search{background:#171717;border:2px solid #3a3a3a;color:var(--text);border-radius:999px;padding:13px 20px;width:340px;max-width:100%;font-size:16px;line-height:1.25;outline:none}
-.search::placeholder{color:#b5b5b5}
-.search:focus{border-color:var(--accent2)}
-.search-results{position:absolute;top:62px;right:0;width:390px;max-width:92vw;background:#1b1b1b;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 45px #000c;z-index:1200;overflow:hidden;display:none}
-.search-results button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:15px 17px;font-size:16px}
-.search-results button:hover{background:#262626}.search-results small{color:var(--muted);display:block;margin-top:4px;font-size:13px}
-.live{color:var(--green);font-weight:800;font-size:17px;letter-spacing:.6px;white-space:nowrap;border:2px solid var(--green);border-radius:999px;padding:8px 14px;line-height:1}
-.clock{color:#fff;font-size:17px;font-weight:700;white-space:nowrap;line-height:1.25}
-.page{display:none}.page.active{display:block}
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px}
-.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px}
-.kpi label{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:700}
-.kpi .value{font-size:31px;font-weight:750;margin:9px 0 4px}.kpi .hint{color:var(--muted);font-size:12px}
-.kpi canvas{width:100%;height:28px;margin-top:8px}
-.grid-main{display:grid;grid-template-columns:2.35fr .82fr;gap:16px;margin-bottom:16px;align-items:stretch}
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
-.muted{color:var(--muted);font-size:12px}.small{font-size:13px}
-.toggle{display:flex;background:#222;border-radius:9px;padding:3px}
-.toggle button{border:0;background:transparent;color:#ccc;padding:7px 13px;border-radius:7px;font-size:13px}
-.toggle button.active{background:var(--accent);color:var(--on-accent);font-weight:650}
-.map-panel{display:flex;flex-direction:column;height:100%}.map-panel .map{flex:1 1 auto;height:auto;min-height:340px}.map{height:420px;min-height:420px;width:100%;border-radius:11px;z-index:1;background:#1a242e;overflow:hidden}.map-large{height:560px;min-height:560px}.leaflet-container{width:100%;height:100%;background:#1a242e;font-family:inherit}
-.map-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:13px}
-.map-stats label{font-size:10px;letter-spacing:1px;color:var(--muted);display:block}.map-stats b{font-size:14px}
-.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:750;letter-spacing:.4px;border:1px solid}
-.badge.amber{color:var(--amber);border-color:var(--amber)}.badge.green{color:var(--green);border-color:var(--green)}
-.badge.red{color:var(--red);border-color:var(--red)}.badge.grey{color:#bbb;border-color:#555}
-.assessment{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:14px;line-height:1.55;font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chip{background:#202020;border:1px solid #3a3a3a;color:#eee;border-radius:999px;padding:8px 13px;font-size:13px}
-.chip:hover{border-color:var(--accent2)}
-.ask-row{display:flex;gap:9px}.ask-row input{flex:1;background:#101010;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:12px;font-size:14px;min-width:0}
-.btn{background:var(--accent);border:0;color:var(--on-accent);border-radius:10px;padding:11px 20px;font-weight:700;font-size:14px}
-.btn:hover{background:var(--accent2)}.btn.secondary{background:#262626;border:1px solid #3d3d3d}
-.ai-panel{padding:16px;display:flex;flex-direction:column;height:100%}.ai-panel h2{font-size:18px}.ai-panel .panel-head{margin-bottom:10px}.ai-steps{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}.ai-step{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#202020;border:1px solid #3a3a3a;color:#eee;border-radius:11px;padding:11px 13px;font-size:14px;font-weight:600;cursor:pointer}.ai-step:hover{border-color:var(--accent2);background:#262626}.step-num{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:13px;font-weight:800}.ai-panel .ask-row input{padding:11px;font-size:13px}.ai-panel .btn{padding:11px 18px}.ai-panel .answer{display:block;flex:1 1 auto;min-height:84px;overflow:auto;margin-top:12px;padding:12px 14px;font-size:13px}
-.answer{margin-top:13px;background:#121212;border-left:3px solid var(--accent2);border-radius:8px;padding:13px 15px;line-height:1.6;font-size:14px;white-space:pre-line;display:none}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:1px;padding:9px 6px;border-bottom:1px solid var(--line)}
-td{padding:11px 6px;border-bottom:1px solid #222}
-.online{color:var(--green);font-weight:650}.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px}
-.alert-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #222;align-items:flex-start}
-.alert-row b{font-size:14px}.alert-row p{margin:3px 0 0;color:var(--muted);font-size:12px}
-.bars{display:flex;align-items:flex-end;gap:7px;height:132px;border-bottom:1px solid #444;padding-top:8px}
-.bar{flex:1;border-radius:5px 5px 0 0;background:#9a9a9a;min-height:8px}.bar.red{background:var(--accent2)}
-.bandwidth-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
-.bandwidth-nums label{color:var(--muted);font-size:12px;display:block}.bandwidth-nums b{font-size:19px}
-.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:6px 0 14px}
-.gauge{width:82px;height:82px;margin:auto;border-radius:50%;display:grid;place-items:center}
-.gauge-inner{width:64px;height:64px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:750}
-.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #222;font-size:13px}.kv span{color:var(--muted)}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.toolbar input,.toolbar select,.setting select{background:#111;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;font-size:14px}
-.chat{height:430px;overflow:auto;background:#111;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:82%;padding:12px 15px;border-radius:13px;line-height:1.55;font-size:14px;white-space:pre-line}
-.msg.user{align-self:flex-end;background:var(--accent);color:var(--on-accent)}.msg.ai{align-self:flex-start;background:#202020;border:1px solid #303030}
-.report-box{background:#101010;border:1px solid var(--line);border-radius:12px;padding:18px;white-space:pre-wrap;font-family:Consolas,monospace;font-size:13px;line-height:1.65;max-height:560px;overflow:auto}
-.setting{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid #242424}
-.setting p{color:var(--muted);font-size:13px;margin:4px 0 0}
-.switch{width:52px;height:28px;border-radius:999px;border:1px solid #444;background:#262626;position:relative;flex:none}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#aaa;transition:.2s}
-.switch.on{background:var(--accent)}.switch.on::after{left:27px;background:#fff}
-.setting-accent{align-items:flex-start}
-.accent-dropdown{position:relative;flex:1;max-width:440px;min-width:280px}
-.accent-bar{width:100%;display:flex;align-items:center;gap:12px;background:#1b1b1b;border:1px solid #3a3a3a;border-radius:12px;padding:12px 14px;color:#f0f0f0;font-size:14px;text-align:left;transition:border-color .15s,background .15s}
-.accent-bar:hover{border-color:#555;background:#202020}
-.accent-bar:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-.accent-bar .swatch-dot,.swatch .swatch-dot{width:24px;height:24px;border-radius:50%;flex:none;border:1px solid #ffffff33;box-shadow:inset 0 0 0 2px #00000033}
-.accent-bar-text{flex:1;line-height:1.3;min-width:0}
-.accent-bar-text b{display:block;font-size:14px;font-weight:650}
-.accent-bar-text small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
-.accent-chevron{flex:none;color:#bbb;font-size:16px;transition:transform .18s}
-.accent-dropdown.open .accent-chevron{transform:rotate(180deg)}
-.accent-dropdown.open .accent-bar{border-color:var(--accent2)}
-.accent-list{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:1200;background:#191919;border:1px solid #383838;border-radius:14px;padding:8px;box-shadow:0 24px 60px #000c;max-height:400px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.accent-list[hidden]{display:none}
-.swatch{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;color:#e6e6e6;font-size:13px;text-align:left;transition:border-color .15s,background .15s}
-.swatch:hover{border-color:#444;background:#232323}.swatch:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
-.swatch.active{border-color:var(--accent2);background:#242424}
-.swatch.active .swatch-dot{box-shadow:0 0 0 2px #191919,0 0 0 4px var(--accent2)}
-.swatch .swatch-name{line-height:1.25;flex:1;min-width:0}
-.swatch .swatch-hex{display:block;color:var(--muted);font-size:11px;margin-top:1px;text-transform:uppercase}
-.swatch .swatch-check{flex:none;color:var(--accent2);font-weight:800;opacity:0}
-.swatch.active .swatch-check{opacity:1}
-@media(max-width:1100px){.setting-accent{flex-direction:column}.accent-dropdown{width:100%;max-width:none}}
-@media(max-width:560px){.accent-list{grid-template-columns:1fr}.accent-dropdown{min-width:0}}
-.toast{position:fixed;right:24px;bottom:24px;background:#1e1e1e;border:1px solid var(--accent2);color:#fff;border-radius:12px;padding:14px 18px;box-shadow:0 16px 40px #000b;z-index:2000;display:none;max-width:380px}
-body.compact .card,body.compact .panel{padding:12px}body.compact .main{padding:16px 20px}
-@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.grid-main,.grid-2{grid-template-columns:1fr}.grid-4{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.side-foot{display:none}.topbar{flex-direction:column}.top-right{justify-content:flex-start;width:100%}.search-wrap{flex:1 1 100%}.search{width:100%}.clock{font-size:16px}.kpis,.grid-4{grid-template-columns:1fr}.map-stats{grid-template-columns:1fr 1fr}}
-/* Navy blue and white contrast */ :root{--bg:#ffffff;--panel:#0a2540;--panel2:#12365e;--line:#2f5f8f;--text:#ffffff;--muted:#c7d7ea;--accent:#0a58ca;--accent2:#4da3ff;--on-accent:#ffffff;--green:#3ecf6e;--amber:#e8a33d;--red:#e05252} html,body{background:#ffffff;color:#0a2540}.app{background:#ffffff}.main{background:#f4f8fc} .sidebar{background:#061a33;color:#ffffff;border-right-color:#0a58ca}.logo,.logo b,.side-foot,.side-foot b{color:#ffffff}.logo small,.side-foot small{color:#c7d7ea} .nav-btn{color:#eaf2fb}.nav-btn:hover{background:#12365e}.nav-btn.active{background:#0a58ca;color:#ffffff}.nav-btn .dot{background:#8fb6dd}.nav-btn.active .dot{background:#ffffff} .topbar{background:#0a2540;color:#ffffff;margin:-22px -26px 16px;padding:22px 26px 16px}.topbar h1,.topbar .clock{color:#ffffff}.topbar .sub{color:#c7d7ea}.live{color:#3ecf6e;border-color:#3ecf6e;background:#061a33} .search{background:#ffffff;border-color:#4da3ff;color:#0a2540}.search::placeholder{color:#49627f}.search:focus{border-color:#ffffff} .search-results{background:#0a2540;color:#ffffff;border-color:#2f5f8f}.search-results button{color:#ffffff;border-bottom-color:#2f5f8f}.search-results button:hover{background:#12365e}.search-results small{color:#c7d7ea} .card,.panel{background:#0a2540;color:#ffffff;border-color:#2f5f8f;box-shadow:0 8px 24px rgba(10,37,64,.16)} .card a,.panel a{color:#8fc2ff}.assessment{background:#12365e;border-color:#2f5f8f;color:#ffffff} .toggle{background:#061a33}.toggle button{color:#c7d7ea}.toggle button.active{background:#0a58ca;color:#ffffff} .badge.grey{color:#c7d7ea;border-color:#8fb6dd}.chip{background:#12365e;border-color:#2f5f8f;color:#ffffff}.chip:hover{border-color:#4da3ff} .ask-row input,.toolbar input,.toolbar select,.setting select,input,select,textarea{background:#ffffff;color:#0a2540;border-color:#8fb6dd} .btn{background:#0a58ca;color:#ffffff}.btn:hover{background:#4da3ff}.btn.secondary{background:#12365e;border-color:#2f5f8f;color:#ffffff} .answer,.chat,.report-box{background:#061a33;color:#ffffff;border-color:#2f5f8f}.answer{border-left-color:#4da3ff} th{color:#c7d7ea}td,.alert-row,.kv,.setting{border-bottom-color:#2f5f8f;color:#ffffff}.alert-row .chev{color:#8fc2ff} .bars{border-bottom-color:#2f5f8f}.bar{background:#4da3ff}.bar.red{background:#0a58ca}.map{background:#061a33} .msg.ai{background:#12365e;color:#ffffff}.msg.user{background:#0a58ca;color:#ffffff} .switch{background:#12365e;border-color:#2f5f8f}.switch::after{background:#c7d7ea}.switch.on{background:#0a58ca} .accent-bar{background:#12365e;border-color:#2f5f8f;color:#ffffff}.accent-bar:hover{background:#16406e;border-color:#4da3ff}.accent-chevron{color:#c7d7ea} .accent-list{background:#0a2540;border-color:#2f5f8f;color:#ffffff;box-shadow:0 14px 36px rgba(10,37,64,.28)} .swatch{color:#ffffff}.swatch:hover{background:#12365e;border-color:#2f5f8f}.swatch.active{background:#12365e} .toast{background:#0a2540;color:#ffffff;border:1px solid #4da3ff}button{background-color:#12365e;color:#ffffff}.leaflet-bar a{background:#ffffff;color:#0a2540}.leaflet-control-attribution{background:rgba(255,255,255,.9)!important;color:#0a2540}.leaflet-control-attribution a{color:#0a58ca} /* Reference contrast: navy sidebar/header/KPI cards, white panels */ :root{--bg:#eef3f8;--panel:#ffffff;--panel2:#eef4fb;--line:#c9d9ea;--text:#0a2540;--muted:#49627f;--accent:#0a58ca;--accent2:#00a9ce} body,.app{background:#eef3f8;color:#0a2540}.main{background:#eef3f8} .sidebar{background:#041426;border-right-color:#0a2540}.topbar{background:#041426} .search{background:#111111;border-color:#333333;color:#ffffff}.search::placeholder{color:#b5b5b5}.search:focus{border-color:#4da3ff} .live{color:#3ecf6e;border-color:#3ecf6e;background:transparent} .card{background:#0a1f38;color:#ffffff;border-color:#0a1f38}.card .label,.card .hint{color:#c7d7ea} .panel{background:#ffffff;color:#0a2540;border-color:#c9d9ea;box-shadow:0 6px 18px rgba(10,37,64,.08)} .panel h2,.panel h3,.panel b{color:#0a2540}.panel .muted,.panel .sub{color:#49627f}.panel a{color:#0a58ca} .toggle{background:#222222}.toggle button{color:#ffffff}.toggle button.active{background:#0a58ca;color:#ffffff} .badge.grey{color:#49627f;border-color:#8fb6dd}.assessment{background:#eef4fb;border-color:#c9d9ea;color:#0a2540} .chip{background:#ffffff;border-color:#c9d9ea;color:#0a2540}.chip:hover{border-color:#0a58ca} button{background-color:#ffffff;color:#0a2540}.nav-btn{background:transparent;color:#eaf2fb}.nav-btn.active{background:#0a58ca;color:#ffffff} .btn{background:#2f8cff;color:#041426}.btn:hover{background:#4da3ff;color:#041426}.btn.secondary{background:#ffffff;border-color:#c9d9ea;color:#0a2540} .answer,.chat,.report-box{background:#ffffff;color:#0a2540;border-color:#c9d9ea}.answer{border-left-color:#0a58ca} th{color:#49627f}td,.alert-row,.kv,.setting{border-bottom-color:#dbe7f2;color:#0a2540}.alert-row .chev{color:#49627f} .bars{border-bottom-color:#c9d9ea}.bar{background:#5b6470}.bar.red{background:#35c9dd}.map{background:#dbe7f2} .msg.ai{background:#eef4fb;color:#0a2540}.msg.user{background:#0a58ca;color:#ffffff} .switch{background:#dbe7f2;border-color:#8fb6dd}.switch::after{background:#ffffff}.switch.on{background:#0a58ca} .accent-bar{background:#ffffff;border-color:#c9d9ea;color:#0a2540}.accent-bar:hover{background:#eef4fb;border-color:#0a58ca}.accent-chevron{color:#49627f} .accent-list{background:#ffffff;border-color:#c9d9ea;color:#0a2540}.swatch{color:#0a2540}.swatch:hover,.swatch.active{background:#eef4fb;border-color:#c9d9ea} .search-results{background:#0a2540;color:#ffffff}.search-results button{background:transparent;color:#ffffff} .leaflet-control-attribution{background:rgba(0,0,0,.75)!important;color:#ffffff}.leaflet-control-attribution a{color:#8fc2ff}.panel button{background:#ffffff;color:#0a2540}.panel .toggle button{background:transparent;color:#ffffff}.panel .toggle button.active{background:#0a58ca;color:#ffffff}.panel .btn{background:#2f8cff;color:#041426}.kpi label,.kpi .hint{color:#c7d7ea}.side-foot small,.logo small{color:#c7d7ea} @media(max-width:760px){.topbar{margin:-14px -14px 14px;padding:14px}} </style>
-</style></head>
-<body>
+/* ===== Recheck fixes 2026-12-31 — overlap / alignment / fonts ===== */
+.panel,.kpi,.sim-panel,.grid2>*,.grid4>*,.sim-row>*{min-width:0}
+.logo{align-items:center}.logo .s{line-height:46px;text-align:center}
+.logo b{font-size:18px;white-space:nowrap;line-height:1.25}
+.logo small{white-space:nowrap}
+.topbar h1{font-size:32px}.sim-head h2{font-size:24px}
+.panel>header h2,.panel>header h3,.sim-panel>header h3{font-size:19px}
+.grid2{align-items:stretch}
+.grid2 .panel{display:flex;flex-direction:column}
+.grid2 .panel .body{flex:1;display:flex;flex-direction:column}
+.grid2 .ask{margin-top:auto;padding-top:4px}
+.pin{background:rgba(7,28,51,.82);padding:4px 10px 4px 6px;border-radius:999px}
+.kpi small{display:block;max-width:calc(100% - 62px)}
+.sim-kpis .kpi small{max-width:100%}
+#devlist .rowline{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px}
+#devlist .rowline>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#devlist .ip{font-family:Consolas,monospace;font-size:13px;white-space:nowrap}
+.alert{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start}
+.alert b{margin-left:0;overflow-wrap:anywhere}
+.alert small{grid-column:2;margin:3px 0 0;overflow-wrap:anywhere}
+.grid4 .panel{display:flex;flex-direction:column}.grid4 .panel .body{flex:1}
+.band-line{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:14px 0 0}
+.donuts{gap:8px}.donut{width:82px;height:82px;flex:none}
+.sim-panel .body{display:flex;flex-direction:column}
+.sim-row.three .sim-panel .body,.sim-row.siem-row .sim-panel .body{justify-content:flex-start;gap:2px}
+.sev{grid-template-columns:88px minmax(0,1fr) 22px}
+.monitor-row{gap:12px}.monitor-row>span{min-width:0;overflow-wrap:anywhere}
+.incident>span:last-child{min-width:0}.incident b,.incident small{overflow-wrap:anywhere}
+.step{min-width:0}.step{overflow-wrap:anywhere}
+.scenario .sc-meta,.wf-detail,.log .msg{overflow-wrap:anywhere}
+.foot{flex-wrap:wrap}
+.side-foot b{overflow-wrap:anywhere}
+.stats b{overflow-wrap:anywhere}
+
+/* ===== Last final fixes 2026-12-31 — bandwidth bottom, AI Ask overlap, no NEW ===== */
+.steps{margin:14px 0 18px}
+.grid2 .ask{margin-top:18px;padding-top:0;flex:none;position:relative;z-index:1;clear:both}
+.ask input{height:50px;font-size:15px}
+.ask .btn{height:50px;flex:none}
+.grid4 .bandwidth-panel .body{display:flex;flex-direction:column;padding-bottom:20px}
+.grid4 .bandwidth-panel .bars{flex:1;min-height:104px}
+.grid4 .bandwidth-panel .band-line{margin-top:auto;padding-top:16px;padding-bottom:2px;line-height:1.5}
+
+/* ===== Approval final 2026-12-31 — analyst card at sidebar bottom ===== */
+.sidebar{height:auto;min-height:100vh;position:relative;overflow:visible}
+.side-foot{margin-top:auto;position:sticky;bottom:22px}
+
+/* ===== SIEM header overlap fix 2026-12-31 — heading / log-search line / Live query ===== */
+.panel>header.siem-panel-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:18px}
+.siem-title-wrap{min-width:0}
+.siem-title-wrap h3{white-space:normal;overflow-wrap:anywhere}
+.siem-title-wrap small{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.siem-panel-head .live-query{flex:none;align-self:start;margin-top:3px;white-space:nowrap}
+</style></head><body>
 <div class="app">
-  <aside class="sidebar">
-    <div class="logo"><div><b>Home SOC Dashboard</b><small>Security Operations</small></div></div>
-    <nav id="nav">
-      <button class="nav-btn active" data-page="overview"><span class="dot"></span>Overview</button>
-      <button class="nav-btn" data-page="devices"><span class="dot"></span>Devices</button>
-      <button class="nav-btn" data-page="alerts"><span class="dot"></span>Alerts</button>
-      <button class="nav-btn" data-page="map"><span class="dot"></span>Network Map</button>
-      <button class="nav-btn" data-page="ai"><span class="dot"></span>AI Analyst</button>
-      <button class="nav-btn" data-page="reports"><span class="dot"></span>Reports</button>
-      <button class="nav-btn" data-page="settings"><span class="dot"></span>Settings</button>
-    </nav>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <div><h1 id="pageTitle">Home SOC Dashboard</h1><div class="sub"><span style="font-size:20px;font-weight:650">Security Operations Center monitoring</span></div><div class="sub" style="color:#d8d8d8;font-weight:650"><span style="font-size:20px;font-weight:750">Abdur Rehman Khalil · Peshawar, Pakistan</span></div></div>
-      <div class="top-right">
-        <div class="search-wrap">
-          <input class="search" id="globalSearch" type="search" placeholder="Search devices, alerts..." autocomplete="off">
-          <div class="search-results" id="searchResults"></div>
-        </div>
-        <span class="live">● LIVE</span><span class="clock" id="clock"></span>
-      </div>
-    </div>
-
-    <!-- OVERVIEW -->
-    <section class="page active" id="page-overview">
-      <div class="kpis">
-        <div class="card kpi"><label>DEVICES ONLINE</label><div class="value" id="kDevices">13</div><div class="hint">+0 new device</div><canvas class="spark" data-points="9,10,11,11,12,12,13"></canvas></div>
-        <div class="card kpi"><label>DOWNLOAD</label><div class="value"><span id="kDownload">16.5</span> Mbps</div><div class="hint">Upload 0 Mbps · measured just now</div><canvas class="spark" data-points="24,25,23,15,16,17,16"></canvas></div>
-        <div class="card kpi"><label>PING</label><div class="value"><span id="kPing">48</span> ms</div><div class="hint">Gateway 192.168.1.1</div><canvas class="spark" data-points="46,46,47,46,48,47,48"></canvas></div>
-        <div class="card kpi"><label>ALERTS</label><div class="value">1</div><div class="hint">1 medium · 0 high</div><canvas class="spark amber" data-points="2,2,1,2,1,1,1"></canvas></div>
-        <div class="card kpi"><label>FIREWALL</label><div class="value">On</div><div class="hint">All profiles active</div><canvas class="spark green" data-points="1,1,1,1,1,1,1"></canvas></div>
-        <div class="card kpi"><label>THREAT LEVEL</label><div class="value">Medium</div><div class="hint">AI verdict: MONITOR</div><canvas class="spark amber" data-points="1,2,2,1,2,2,2"></canvas></div>
-      </div>
-
-      <div class="grid-main">
-        <div class="panel map-panel">
-          <div class="panel-head"><div><h2>Live Connection Map</h2><div class="muted">Peshawar → London · Tokyo · Singapore · Oregon</div></div>
-            <div class="toggle map-toggle"><button class="active" data-layer="satellite">Satellite</button><button data-layer="city">City / Route</button></div></div>
-          <div class="map" id="mapOverview"></div>
-          <div class="map-stats">
-            <div><label>GATEWAY</label><b>192.168.1.1</b></div><div><label>DNS</label><b>8.8.8.8</b></div>
-            <div><label>PACKET LOSS</label><b>0%</b></div><div><label>ACTIVE SESSIONS</label><b>23</b></div>
-            <div><label>FAILED LOGINS 24H</label><b>0</b></div>
-          </div>
-        </div>
-
-        <div class="panel ai-panel">
-          <div class="panel-head"><div><h2>AI Security Analyst</h2><div class="muted">Level-1 triage · automated</div></div><span class="badge amber">● MONITOR</span></div>
-          <div class="muted">Ask the analyst — step by step</div>
-          <div class="ai-steps">
-            <button class="ai-step ask-chip" data-question="What should I check first?"><span class="step-num">1</span>What should I check first?</button>
-            <button class="ai-step ask-chip" data-question="Is my Wi-Fi safe?"><span class="step-num">2</span>Is my Wi-Fi safe?</button>
-            <button class="ai-step ask-chip" data-question="Why is it slow?"><span class="step-num">3</span>Why is it slow?</button>
-            <button class="ai-step ask-chip" data-question="Threat check"><span class="step-num">4</span>Threat check</button>
-            <button class="ai-step ask-chip" data-question="Devices"><span class="step-num">5</span>Devices</button>
-            <button class="ai-step" id="reportChip"><span class="step-num">6</span>Generate report</button>
-          </div>
-          <div class="ask-row"><input id="overviewAsk" placeholder="Ask in English / Roman Urdu / اردو..."><button class="btn" id="overviewAskBtn">Ask</button></div>
-          <div class="answer" id="overviewAnswer">Tap a step above, or type your own question. The AI Security Analyst answer will appear here.</div>
-        </div>
-      </div>
-
-      <div class="grid-4">
-        <div class="panel"><div class="panel-head"><h2>Devices on Wi-Fi</h2><span class="badge green">13 ONLINE</span></div><div id="overviewDevices"></div>
-          <button class="btn secondary" data-goto="devices" style="margin-top:12px">View all devices</button></div>
-        <div class="panel"><div class="panel-head"><h2>SOC Alerts</h2><span class="muted">Recent events · real logs</span></div><div id="overviewAlerts"></div>
-          <div class="muted">Source: Windows Security log</div></div>
-        <div class="panel"><div class="panel-head"><h2>Bandwidth</h2><span class="muted">Last 12 checks</span></div>
-          <div class="bars" id="bandwidthBars"></div>
-          <div class="bandwidth-nums"><div><label>Download</label><b>16.5 Mbps</b></div><div><label>Upload</label><b>0 Mbps</b></div><div><label>Ping</label><b>48 ms</b></div></div>
-          <p class="muted">Google route: Peshawar → Singapore<br>This PC 192.168.1.5 · Google 142.251.156.119</p></div>
-        <div class="panel"><h2 style="margin-bottom:12px">System Health</h2>
-          <div class="gauges">
-            <div><div class="gauge" style="background:conic-gradient(var(--green) 36deg,#2c2c2c 0)"><div class="gauge-inner">10%</div></div><div class="muted">CPU</div></div>
-            <div><div class="gauge" style="background:conic-gradient(var(--accent2) 288deg,#2c2c2c 0)"><div class="gauge-inner">80%</div></div><div class="muted">RAM</div></div>
-            <div><div class="gauge" style="background:conic-gradient(var(--green) 162deg,#2c2c2c 0)"><div class="gauge-inner">45%</div></div><div class="muted">Disk C:</div></div>
-          </div>
-          <div class="kv"><span>PC uptime</span><b>0d 2h 31m</b></div>
-          <div class="kv"><span>Open ports</span><b>135, 139, 445...</b></div>
-          <div class="kv"><span>Incident summary</span><b>0 failed logins</b></div>
-          <div class="kv"><span>Successful logins 24h</span><b>0</b></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DEVICES -->
-    <section class="page" id="page-devices">
-      <div class="panel">
-        <div class="panel-head"><div><h2>Devices on Wi-Fi</h2><div class="muted">13 devices online · identified devices from the ARP list are shown below</div></div><span class="badge green">13 ONLINE</span></div>
-        <div class="toolbar"><input id="deviceSearch" type="search" placeholder="Filter by name or IP...">
-          <select id="deviceFilter"><option value="all">All devices</option><option value="Router">Router only</option><option value="Phone / Device">Phones / devices</option></select></div>
-        <table><thead><tr><th>DEVICE</th><th>IP ADDRESS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="deviceTable"></tbody></table>
-        <p class="muted" id="deviceCount"></p>
-      </div>
-    </section>
-
-    <!-- ALERTS -->
-    <section class="page" id="page-alerts">
-      <div class="panel">
-        <div class="panel-head"><div><h2>SOC Alerts</h2><div class="muted">Recent events from real logs · AI Level-1 triage</div></div><span class="badge amber">1 MEDIUM · 0 HIGH</span></div>
-        <div class="toolbar"><input id="alertSearch" type="search" placeholder="Filter alerts...">
-          <select id="alertFilter"><option value="all">All severities</option><option value="MEDIUM">Medium</option><option value="INFO">Info</option><option value="HIGH">High</option></select></div>
-        <div id="alertList"></div>
-        <div class="assessment" style="margin-top:16px"><b>AI verdict: MONITOR.</b> No failed logins and no risky ports. The only medium finding is the number of devices on Wi-Fi — confirm every device is known.</div>
-      </div>
-    </section>
-
-    <!-- MAP -->
-    <section class="page" id="page-map">
-      <div class="panel">
-        <div class="panel-head"><div><h2>Network Map</h2><div class="muted">Real Esri satellite and city / route maps · no API key required</div></div>
-          <div class="toggle map-toggle"><button class="active" data-layer="satellite">Satellite</button><button data-layer="city">City / Route</button></div></div>
-        <div class="map map-large" id="mapLarge"></div>
-        <div class="map-stats">
-          <div><label>HOME</label><b>Peshawar, Pakistan</b></div><div><label>GATEWAY</label><b>192.168.1.1</b></div>
-          <div><label>DNS</label><b>8.8.8.8</b></div><div><label>GOOGLE ROUTE</label><b>Peshawar → Singapore</b></div>
-          <div><label>PACKET LOSS</label><b>0%</b></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- AI -->
-    <section class="page" id="page-ai">
-      <div class="grid-main">
-        <div class="panel">
-          <div class="panel-head"><div><h2>AI Security Analyst</h2><div class="muted">Answers only from dashboard data · English / Roman Urdu / اردو</div></div><span class="badge amber">● MONITOR</span></div>
-          <div class="chat" id="chat"></div>
-          <div class="chips">
-            <button class="chip ask-chip">What should I check first?</button>
-            <button class="chip ask-chip">Mera Wi-Fi mehfooz hai?</button>
-            <button class="chip ask-chip">Kitne devices hain?</button>
-            <button class="chip ask-chip">Khatra kya hai?</button>
-            <button class="chip ask-chip">Mukammal report banao</button>
-          </div>
-          <div class="ask-row"><input id="aiAsk" placeholder="Ask in English / Roman Urdu / اردو..."><button class="btn" id="aiAskBtn">Ask</button></div>
-        </div>
-        <div class="panel">
-          <h2>Live assessment</h2>
-          <div class="assessment" style="margin-top:13px">13 devices online. 0 new device joined Wi-Fi. 0 failed logins. Firewall is on. Threat level Medium because many devices are connected.</div>
-          <div class="kv"><span>Verdict</span><b>MONITOR</b></div>
-          <div class="kv"><span>Threat level</span><b>Medium</b></div>
-          <div class="kv"><span>Failed / successful logins 24h</span><b>0 / 0</b></div>
-          <div class="kv"><span>Documentation</span><b>SOC_Daily_Report.txt</b></div>
-          <button class="btn" id="aiReportBtn" style="margin-top:15px">Generate professional SOC report</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- REPORTS -->
-    <section class="page" id="page-reports">
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-head"><div><h2>SOC Report</h2><div class="muted">Professional Level-1 documentation from dashboard values</div></div></div>
-          <div class="toolbar"><button class="btn" id="generateReportBtn">Generate report</button>
-          <button class="btn secondary" id="downloadReportBtn">Download SOC_AI_Report.txt</button></div>
-          <div class="report-box" id="reportBox">Press “Generate report” to build the professional SOC report.</div>
-        </div>
-        <div class="panel">
-          <h2>Report history</h2><div class="muted" style="margin:6px 0 12px">Reports generated in this browser session</div>
-          <div id="reportHistory"><p class="muted">No report generated yet in this session.</p></div>
-          <div class="assessment" style="margin-top:16px">Each generated report is documented in professional SOC Level-1 format and can be downloaded as <b>SOC_AI_Report.txt</b>.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section class="page" id="page-settings">
-      <div class="panel">
-        <h2>Settings</h2><div class="muted">These controls work now and are saved in this browser.</div>
-        <div class="setting setting-accent"><div><b>Accent colour</b><p>Click the bar to open the colour list below. Portfolio Blue (dark blue / cyan) is the default. Solid colours are also available. Your choice is saved in this browser.</p></div>
-          <div class="accent-dropdown" id="accentDropdown">
-            <button type="button" class="accent-bar" id="accentBar" aria-haspopup="listbox" aria-expanded="false" aria-controls="accentList">
-              <span class="swatch-dot" id="accentBarDot" style="background:#0a58ca"></span>
-              <span class="accent-bar-text"><b id="accentBarName">Portfolio Blue</b><small id="accentBarHex">#0A58CA · Default — click to change</small></span>
-              <span class="accent-chevron" aria-hidden="true">▾</span>
-            </button>
-            <div class="accent-list" id="accentList" role="listbox" aria-label="Accent colour" hidden>
-              <button type="button" class="swatch active" role="option" aria-selected="true" data-accent="#0a58ca" data-accent2="#00b7d4" data-on-accent="#ffffff" data-name="Portfolio Blue" title="Portfolio Blue (default)" aria-pressed="true"><span class="swatch-dot" style="background:#0a58ca"></span><span class="swatch-name">Portfolio Blue<span class="swatch-hex">#0a58ca · Default</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ff0000" data-accent2="#ff0000" data-on-accent="#ffffff" data-name="Solid Red" title="Solid Red" aria-pressed="false"><span class="swatch-dot" style="background:#ff0000"></span><span class="swatch-name">Solid Red<span class="swatch-hex">#ff0000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#0000ff" data-accent2="#0000ff" data-on-accent="#ffffff" data-name="Solid Blue" title="Solid Blue" aria-pressed="false"><span class="swatch-dot" style="background:#0000ff"></span><span class="swatch-name">Solid Blue<span class="swatch-hex">#0000ff</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#008000" data-accent2="#008000" data-on-accent="#ffffff" data-name="Solid Green" title="Solid Green" aria-pressed="false"><span class="swatch-dot" style="background:#008000"></span><span class="swatch-name">Solid Green<span class="swatch-hex">#008000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ff8000" data-accent2="#ff8000" data-on-accent="#000000" data-name="Solid Orange" title="Solid Orange" aria-pressed="false"><span class="swatch-dot" style="background:#ff8000"></span><span class="swatch-name">Solid Orange<span class="swatch-hex">#ff8000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#800080" data-accent2="#800080" data-on-accent="#ffffff" data-name="Solid Purple" title="Solid Purple" aria-pressed="false"><span class="swatch-dot" style="background:#800080"></span><span class="swatch-name">Solid Purple<span class="swatch-hex">#800080</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ff69b4" data-accent2="#ff69b4" data-on-accent="#000000" data-name="Solid Pink" title="Solid Pink" aria-pressed="false"><span class="swatch-dot" style="background:#ff69b4"></span><span class="swatch-name">Solid Pink<span class="swatch-hex">#ff69b4</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#008080" data-accent2="#008080" data-on-accent="#ffffff" data-name="Solid Teal" title="Solid Teal" aria-pressed="false"><span class="swatch-dot" style="background:#008080"></span><span class="swatch-name">Solid Teal<span class="swatch-hex">#008080</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#00ffff" data-accent2="#00ffff" data-on-accent="#000000" data-name="Solid Cyan" title="Solid Cyan" aria-pressed="false"><span class="swatch-dot" style="background:#00ffff"></span><span class="swatch-name">Solid Cyan<span class="swatch-hex">#00ffff</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ffff00" data-accent2="#ffff00" data-on-accent="#000000" data-name="Solid Yellow" title="Solid Yellow" aria-pressed="false"><span class="swatch-dot" style="background:#ffff00"></span><span class="swatch-name">Solid Yellow<span class="swatch-hex">#ffff00</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ffd700" data-accent2="#ffd700" data-on-accent="#000000" data-name="Solid Gold" title="Solid Gold" aria-pressed="false"><span class="swatch-dot" style="background:#ffd700"></span><span class="swatch-name">Solid Gold<span class="swatch-hex">#ffd700</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#800000" data-accent2="#800000" data-on-accent="#ffffff" data-name="Solid Maroon" title="Solid Maroon" aria-pressed="false"><span class="swatch-dot" style="background:#800000"></span><span class="swatch-name">Solid Maroon<span class="swatch-hex">#800000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#000080" data-accent2="#000080" data-on-accent="#ffffff" data-name="Solid Navy" title="Solid Navy" aria-pressed="false"><span class="swatch-dot" style="background:#000080"></span><span class="swatch-name">Solid Navy<span class="swatch-hex">#000080</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#000000" data-accent2="#000000" data-on-accent="#ffffff" data-name="Solid Black" title="Solid Black" aria-pressed="false"><span class="swatch-dot" style="background:#000000"></span><span class="swatch-name">Solid Black<span class="swatch-hex">#000000</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#ffffff" data-accent2="#ffffff" data-on-accent="#000000" data-name="Solid White" title="Solid White" aria-pressed="false"><span class="swatch-dot" style="background:#ffffff"></span><span class="swatch-name">Solid White<span class="swatch-hex">#ffffff</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#808080" data-accent2="#808080" data-on-accent="#000000" data-name="Solid Grey" title="Solid Grey" aria-pressed="false"><span class="swatch-dot" style="background:#808080"></span><span class="swatch-name">Solid Grey<span class="swatch-hex">#808080</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-              <button type="button" class="swatch" role="option" aria-selected="false" data-accent="#a52a2a" data-accent2="#a52a2a" data-on-accent="#ffffff" data-name="Solid Brown" title="Solid Brown" aria-pressed="false"><span class="swatch-dot" style="background:#a52a2a"></span><span class="swatch-name">Solid Brown<span class="swatch-hex">#a52a2a</span></span><span class="swatch-check" aria-hidden="true">✓</span></button>
-            </div>
-          </div></div>
-        <div class="setting"><div><b>Default map</b><p>Which Esri map opens first.</p></div>
-          <select id="settingMap"><option value="satellite">Satellite</option><option value="city">City / Route</option></select></div>
-        <div class="setting"><div><b>Compact layout</b><p>Tighter panels for smaller screens.</p></div><button class="switch" id="settingCompact" aria-label="Compact layout"></button></div>
-        <div class="setting"><div><b>New-device notifications</b><p>Show an alert banner when a new device joins Wi-Fi.</p></div><button class="switch on" id="settingNotify" aria-label="Notifications"></button></div>
-        <button class="btn" id="testNotifyBtn" style="margin-top:16px">Test notification</button>
-      </div>
-    </section>
-  </main>
+<aside class="sidebar">
+ <div class="logo"><div class="s">S</div><div><b>Home SOC Dashboard</b><small>SECURITY OPERATIONS CENTER</small></div></div>
+ <div class="group">MONITORING</div>
+ <button class="nav active" data-page="overview"><span class="dot"></span>SOC Dashboard</button>
+ <button class="nav" data-page="devices"><span class="dot"></span>Devices</button>
+ <button class="nav" data-page="alerts"><span class="dot"></span>Alerts<span class="pill">1</span></button>
+ <button class="nav" data-page="map"><span class="dot"></span>Network Map</button>
+ <button class="nav" data-page="ai"><span class="dot"></span>AI Analyst</button>
+ <div class="group">TRAINING · SIMULATOR</div>
+ <button class="nav sim" data-page="simulator"><span class="dot"></span>SOC Simulator</button>
+ <button class="nav" data-page="queue"><span class="dot"></span>Incident Queue<span class="pill">12</span></button>
+ <button class="nav" data-page="siem"><span class="dot"></span>SIEM Explorer</button>
+ <button class="nav" data-page="endpoint"><span class="dot"></span>Endpoint Security</button>
+ <button class="nav" data-page="email"><span class="dot"></span>Email Security</button>
+ <button class="nav" data-page="threat"><span class="dot"></span>Threat Intelligence</button>
+ <button class="nav" data-page="incidents"><span class="dot"></span>Incident Reports</button>
+ <div class="group">SYSTEM</div>
+ <button class="nav" data-page="reports"><span class="dot"></span>Reports</button>
+ <button class="nav" data-page="settings"><span class="dot"></span>Settings</button>
+ <div class="side-foot"><div class="row"><div class="avatar">AK</div><div><b>Abdur Rehman Khalil</b><small>SOC Analyst Trainee · L1</small></div></div>
 </div>
+</aside>
+
+<main class="main">
+ <div class="topbar"><div><h1 id="title">Home SOC Dashboard</h1><div class="sub">Live home monitoring &nbsp;+&nbsp; SOC training simulator</div><div class="who">Abdur Rehman Khalil &nbsp;·&nbsp; Peshawar, Pakistan</div></div>
+ <div class="top-right"><input class="search" id="search" placeholder="Search devices, alerts, incidents..."><span class="live">● LIVE</span><span class="date" id="date">31 Dec 2026</span></div></div>
+
+ <div class="content">
+ <!-- SOC DASHBOARD -->
+ <section class="page active" id="page-overview">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+   <div class="panel"><header><div><h2>Live Connection Map</h2><small>Peshawar → London · Tokyo · Singapore · Oregon</small></div>
+    <div class="toggle"><button class="on" onclick="mapMode(this,false)">Satellite</button><button onclick="mapMode(this,true)">City / Route</button></div></header>
+    <div class="mapwrap" id="mapwrap"><img src="map.jpg" alt="Satellite map centred on Peshawar"><span class="pin"><i></i>Peshawar</span><span class="credit">Esri Satellite</span></div>
+    <div class="stats"><div><label>GATEWAY</label><b>192.168.1.1</b></div><div><label>DNS</label><b>8.8.8.8</b></div><div><label>PACKET LOSS</label><b>0%</b></div><div><label>ACTIVE SESSIONS</label><b>23</b></div><div><label>FAILED LOGINS 24H</label><b>0</b></div></div>
+   </div>
+   <div class="panel"><header><div><h2>AI Security Analyst</h2><small>Level-1 Security Operations · Analyst Assistant</small></div><span class="monitor">● MONITOR</span></header>
+    <div class="body"><div class="verdict"><b>Assessment: MONITOR</b><br>13 connected assets · firewall active · 0 failed logins (24h)</div>
+    <div class="steps" id="steps"></div>
+    <div class="ask"><input id="ask" placeholder="Ask the AI Security Analyst..."><button class="btn" onclick="askAI()">Ask</button></div>
+    <div class="answer" id="answer"></div></div>
+   </div>
+  </div>
+
+  <div class="grid4">
+   <div class="panel"><header><h2>Devices on Wi-Fi</h2></header><div class="body" id="devlist"></div></div>
+   <div class="panel"><header><h2>SOC Alerts</h2></header><div class="body">
+     <div class="alert"><span class="badge">INFO</span><b>No failed logins</b><small>Clean authentication log · live</small></div>
+     <div class="alert"><span class="badge med">MEDIUM</span><b>Many devices</b><small>13 devices on Wi-Fi · live</small></div>
+     <div class="alert"><span class="badge">INFO</span><b>No risky ports open</b><small>Listening ports look normal · live</small></div></div></div>
+   <div class="panel bandwidth-panel"><header><h2>Bandwidth</h2></header><div class="body"><div class="bars" id="bars"></div>
+     <p class="band-line"><span><b>Download</b> 16.5 Mbps</span><span><b>Upload</b> 0 Mbps</span><span><b>Ping</b> 48 ms</span></p></div></div>
+   <div class="panel"><header><h2>System Health</h2></header><div class="body"><div class="donuts" id="donuts"></div>
+     <p class="small">PC uptime 0d 2h 31m · Open ports 135, 139, 445<br>Incident summary: 0 failed logins</p></div></div>
+  </div>
+
+  <div class="simulator" id="simulatorBlock"></div>
+ </section>
+
+ <section class="page" id="page-simulator"><div class="simulator" style="margin-top:0" id="simulatorFull"></div></section>
+ <section class="page" id="page-generic"><div class="subpage" id="generic"></div></section>
+ </div>
+</main></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const DATA={devicesOnline:13,newDevices:0,download:16.5,upload:0,ping:48,packetLoss:0,alerts:1,firewall:"On",threat:"Medium",verdict:"MONITOR",failed:0,successful:0,sessions:23,cpu:10,ram:80,disk:45,uptime:"0d 2h 31m",gateway:"192.168.1.1",pcIp:"192.168.1.5",googleIp:"142.251.156.119",ports:"135, 139, 445, 5040, 7070, 7680, 8765, 49664-49676"};
-const DEVICES=[
- {name:"Router",ip:"192.168.1.1",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.3",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.10",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.13",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.15",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.18",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.19",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.25",status:"Online"},
- {name:"Phone / Device",ip:"192.168.1.31",status:"Online"}];
-const ALERTS=[
- {severity:"INFO",title:"No failed logins",detail:"Clean authentication log · live"},
- {severity:"MEDIUM",title:"Many devices",detail:"13 devices on Wi-Fi · live"},
- {severity:"INFO",title:"No risky ports open",detail:"Listening ports look normal · live"}];
-const $=id=>document.getElementById(id);
-const titles={overview:"Home SOC Dashboard",devices:"Devices",alerts:"Alerts",map:"Network Map",ai:"AI Analyst",reports:"Reports",settings:"Settings"};
-let currentLayer=localStorage.getItem("socMapLayer")||"satellite";
+const $=s=>document.querySelector(s);
+const KPI=[['DEVICES ONLINE','13','+0 new device','#00b7d4'],['DOWNLOAD','16.5 Mbps','Upload 0 Mbps','#2f7de1'],['PING','48 ms','Gateway 192.168.1.1','#00b7d4'],['ALERTS','1','1 medium · 0 high','#e07b00'],['FIREWALL','On','All profiles active','#22c55e'],['THREAT LEVEL','Medium','AI verdict: MONITOR','#e07b00']];
+$('#kpis').innerHTML=KPI.map(k=>`<div class="kpi"><label>${k[0]}</label><div class="v">${k[1]}</div><small>${k[2]}</small><svg width="58" height="24"><polyline points="0,18 14,8 28,15 42,5 58,12" fill="none" stroke="${k[3]}" stroke-width="2.5"/></svg></div>`).join('');
+const DEVICES=[['Router','192.168.1.1'],['Phone / Device','192.168.1.3'],['Phone / Device','192.168.1.10'],['Phone / Device','192.168.1.13'],['Phone / Device','192.168.1.15'],['Phone / Device','192.168.1.18'],['Phone / Device','192.168.1.19'],['Phone / Device','192.168.1.25'],['Phone / Device','192.168.1.31']];
+$('#devlist').innerHTML=DEVICES.slice(0,5).map(d=>`<div class="rowline searchable"><span><span class="on">●</span>&nbsp; ${d[0]}</span><span class="ip">${d[1]}</span><span class="on">Online</span></div>`).join('');
+$('#bars').innerHTML=[45,72,55,82,60,92,66,50,76,58,84].map(h=>`<i style="height:${h}%"></i>`).join('');
+$('#donuts').innerHTML=[['CPU','10%',10,'#16a34a'],['RAM','80%',80,'#00b7d4'],['Disk C:','45%',45,'#16a34a']].map(d=>`<div><div class="donut" style="background:conic-gradient(${d[3]} ${d[2]}%,#e3ebf4 0)"><span>${d[1]}</span></div><p class="small">${d[0]}</p></div>`).join('');
+const AI_BUTTONS=[
+ {label:'Priority Review — Immediate Actions',tag:'Assessment',ans:'<b>Priority review:</b> Verify all 13 connected assets are authorised. Firewall is active and there are 0 failed logins in 24 hours, so the current assessment remains <b>MONITOR</b>.'},
+ {label:'Network Security Assessment',tag:'Assessment',ans:'<b>Network security assessment:</b> Firewall active, 0 failed logins and no high-risk ports exposed. Threat level is Medium due to 13 connected assets. Assessment: <b>MONITOR</b>.'},
+ {label:'Asset &amp; Performance Analysis',tag:'Analysis',ans:'<b>Asset and performance analysis:</b> 13 assets online · Download 16.5 Mbps · Ping 48 ms · 0% packet loss. Review the highest-bandwidth assets and remove any unrecognised device.'},
+ {label:'Incident Triage — Priority 1',tag:'Triage',ans:'<b>Incident triage (P1):</b> Phishing — finance user clicked link, SLA 15 minutes. Recommended actions: isolate the endpoint, reset the user password, block the sender domain, then proceed to log investigation.'},
+ {label:'Log Investigation — SIEM Analysis',tag:'Investigation',ans:'<b>SIEM log investigation:</b> 4625 failed logons → EDR suspicious attachment → 4688 PowerShell -enc → DNS newly-registered domain → outbound 185.x.x.x:4444. Assessment: probable phishing-to-C2 chain — contain the host and escalate to L2.'},
+ {report:true,label:'Generate Incident Report',tag:'Documentation',ans:'<b>Incident report generated</b> — SOC_Incident_Report.txt downloaded. It includes the P1 incident summary, SIEM evidence, containment actions and L2 escalation recommendation.'}
+];
+(function renderAIButtons(){
+ $('#steps').innerHTML=AI_BUTTONS.map((b,i)=>{
+  const action=b.report?'generateIncidentReport()':`showAIAnswer(${i})`;
+  return `<button class="step${b.report?' report':''}" onclick="${action}"><span>${i+1}</span>${b.label}<small>${b.tag}</small></button>`;
+ }).join('');
+})();
+function showAIAnswer(i){const b=AI_BUTTONS[i],a=$('#answer');a.style.display='block';a.innerHTML='<b>'+b.label+'</b><br>'+b.ans}
+function generateIncidentReport(){
+ const report=[
+ 'SOC INCIDENT REPORT — AI GENERATED (SIMULATOR)',
+ 'Analyst: Abdur Rehman Khalil · SOC Analyst Trainee (L1) · Peshawar, Pakistan',
+ 'Date: '+new Date().toLocaleString('en-GB'),
+ '',
+ 'INCIDENT: P1 — Phishing, finance user clicked link',
+ 'STATUS: Triaging · SLA P1 15 minutes · Assigned: You',
+ '',
+ 'SIEM EVIDENCE',
+ '14:58:11  4625  Failed logon  user=finance01',
+ '14:58:19  EDR   Suspicious attachment opened',
+ '14:59:02  4688  powershell -enc ...',
+ '15:01:44  DNS   newly-registered domain',
+ '15:03:10  FW    Outbound 185.x.x.x:4444',
+ '',
+ 'AI ASSESSMENT',
+ 'Likely phishing-to-C2 chain. Severity P1 Critical.',
+ '',
+ 'CONTAINMENT ACTIONS',
+ '1. Isolate the endpoint from the network.',
+ '2. Reset the user password and revoke active sessions.',
+ '3. Block the sender domain and the outbound IP at the firewall.',
+ '4. Preserve logs and the suspicious attachment for L2 analysis.',
+ '',
+ 'RECOMMENDATION',
+ 'Escalate to L2 / Incident Response. Monitor for further 4625 / 4688 activity.',
+ '',
+ 'LIVE MONITORING SNAPSHOT',
+ 'Verdict MONITOR · 13 devices · Firewall On · 0 failed logins · Threat Medium',
+ 'Download 16.5 Mbps · Ping 48 ms'
+ ].join('\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([report],{type:'text/plain'}));
+ a.download='SOC_Incident_Report.txt';a.click();URL.revokeObjectURL(a.href);
+ showAIAnswer(5);toast('AI incident report generated — SOC_Incident_Report.txt');
+}
+function askAI(){const q=$('#ask').value.toLowerCase();let i=1;
+ if(/report|incident report/.test(q)){generateIncidentReport();return}
+ else if(/siem|log|investigat/.test(q))i=4;
+ else if(/triage|incident|phishing|simulator|shift/.test(q))i=3;
+ else if(/slow|speed|download|device|kitne/.test(q))i=2;
+ else if(/first|check/.test(q))i=0;
+ else if(/wifi|wi-fi|safe|mehfooz|threat/.test(q))i=1;
+ showAIAnswer(i)}
+$('#ask').addEventListener('keydown',e=>{if(e.key==='Enter')askAI()});
+function mapMode(btn,city){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');$('#mapwrap').classList.toggle('city',city);toast(city?'City / Route map':'Satellite map')}
 
-/* Navigation */
-function gotoPage(page){
-  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-  $("pageTitle").textContent=titles[page];
-  if(page==="map") setTimeout(()=>{initLargeMap(); if(largeMap) largeMap.invalidateSize();},60);
-  if(page==="overview") setTimeout(()=>{if(overviewMap) overviewMap.invalidateSize();},60);
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>gotoPage(b.dataset.page)));
-document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]"); if(g) gotoPage(g.dataset.goto);});
+/* Simulator block — same final design, used on SOC Dashboard and full page */
+const INCIDENTS=[['P1','Phishing — finance user clicked link','New · SLA 14:58 · Assigned: You'],['P1','Ransomware behaviour on endpoint','Triaging · SLA 15:04 · Assigned: You'],['P2','Brute force — 4625 failed logins','Investigating · SLA 15:31 · Assigned: You'],['P2','Suspicious PowerShell 4688','New · SLA 15:47 · Assigned: You'],['P3','Cloud impossible-travel alert','Queued · SLA 17:10 · Assigned: You']];
 
-/* Clock */
-function tickClock(){$("clock").textContent=new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});}
-tickClock(); setInterval(tickClock,1000);
+/* SIEM Explorer component — used on SOC Dashboard, Simulator page and SIEM page */
+const WORKFLOW=[
+ {name:'Triage',detail:'<b>1 · Triage:</b> Confirm severity, affected user and host, and the SLA. Output: priority assigned and analyst owner set.'},
+ {name:'Investigate',detail:'<b>2 · Investigate:</b> Correlate the timeline across SIEM, EDR, DNS and firewall logs. Output: root cause and full scope of impact.'},
+ {name:'Contain',detail:'<b>3 · Contain:</b> Isolate the endpoint, reset the account, and block the malicious domain / IP. Output: threat stopped from spreading.'},
+ {name:'Report',detail:'<b>4 · Report:</b> Document evidence, actions taken and lessons learned. Output: incident report ready for L2 / management.'}
+];
+const SCENARIOS={
+ 'Phishing':{pri:'P1',color:'#dc2626',meta:'Email gateway · EDR · credential theft',query:'source=email OR source=edr user=finance01',logs:[['14:58:11','4625','Failed logon · user=finance01'],['14:58:19','EDR','Suspicious attachment opened'],['14:59:02','4688','powershell -enc … (encoded command)'],['15:01:44','DNS','Newly-registered domain lookup'],['15:03:10','FW','Outbound connection 185.x.x.x:4444']]},
+ 'Ransomware':{pri:'P1',color:'#dc2626',meta:'Endpoint · file shares · shadow copies',query:'source=edr process=vssadmin OR file_rename=high',logs:[['15:10:02','EDR','Mass file rename detected on WS-FINANCE-01'],['15:10:21','4688','vssadmin delete shadows /all'],['15:11:05','SMB','Rapid writes to \\\\SRV-FILE-01\\Finance'],['15:12:40','EDR','Ransom note dropped in user folders'],['15:13:02','FW','Outbound connection to unknown IP']]},
+ 'Brute Force':{pri:'P2',color:'#e07b00',meta:'Identity · Event 4625 / 4624 · lockout',query:'event_id=4625 OR event_id=4624 user=*',logs:[['15:20:11','4625','Failed logon · user=admin · source 203.x.x.x'],['15:20:14','4625','Failed logon · user=admin · attempt 48'],['15:20:19','4740','Account lockout threshold reached'],['15:21:02','4624','Successful logon after repeated failures'],['15:21:30','FW','Repeated inbound RDP attempts blocked']]},
+ 'Insider Threat':{pri:'P2',color:'#e07b00',meta:'Identity · file access · DLP / USB',query:'user=* (event_id=4663 OR source=dlp)',logs:[['23:42:10','4624','Off-hours logon · user=hr02'],['23:45:31','4663','Bulk access to salary folder'],['23:49:04','DLP','Large upload to personal cloud drive'],['23:50:18','6416','USB storage device connected'],['23:52:44','EDR','Archive created: payroll_export.zip']]},
+ 'Web Attack':{pri:'P2',color:'#e07b00',meta:'WAF · web server · SQL injection / XSS',query:'source=waf action=block OR status>=500',logs:[['16:02:11','WAF','SQL injection pattern blocked · /login'],['16:02:19','WEB','HTTP 403 · suspicious user-agent'],['16:03:02','WAF','XSS payload in search parameter'],['16:04:27','WEB','HTTP 500 spike on checkout page'],['16:05:10','FW','Source IP rate-limited and blocked']]},
+ 'Cloud Alert':{pri:'P3',color:'#0a58ca',meta:'Cloud audit · impossible travel · MFA',query:'source=cloud risk=high OR signin=impossible_travel',logs:[['16:12:08','CLOUD','Impossible travel sign-in · PK → EU in 20 min'],['16:12:31','MFA','Push notification denied by user'],['16:13:04','CLOUD','Risky sign-in flagged · anonymous IP'],['16:14:22','IAM','New inbox forwarding rule created'],['16:15:01','CLOUD','Session revoked by conditional access']]}
+};
+function siemHTML(){const first=SCENARIOS['Phishing'];return `
+   <div class="panel sim-panel"><header class="siem-panel-head"><div class="siem-title-wrap"><h3>SIEM Explorer</h3><small>Log search · 4625 / 4688 · EDR · DNS · Firewall</small></div><span class="live-query">● Live query</span></header>
+    <div class="body"><div class="querybar" style="margin-top:0"><input class="siem-query" value="${first.query}" aria-label="SIEM query"><button onclick="runSiemQuery(this)">Run query</button></div>
+    <div class="siem-logs">${first.logs.map(l=>logRow(l)).join('')}</div></div></div>
+   <div class="panel sim-panel"><header><div><h3>Investigation Workflow</h3><small>Follow in order · click a step</small></div></header>
+    <div class="body"><div class="workflow" style="grid-template-columns:1fr 1fr">${WORKFLOW.map((w,i)=>`<button class="${i==0?'on':''}" onclick="workflow(this,${i})"><span class="wf-num">${i+1}</span>${w.name}<span class="wf-state">${i==0?'Current':'Pending'}</span></button>`).join('')}</div>
+     <div class="wf-detail">${WORKFLOW[0].detail}</div></div></div>
+   <div class="panel sim-panel"><header><div><h3>Practice Scenarios</h3><small>Select one to load its logs in SIEM Explorer</small></div></header>
+    <div class="body"><div class="scenario-grid">${Object.entries(SCENARIOS).map(([name,sc])=>`<button class="scenario${name=='Phishing'?' on':''}" onclick="loadScenario(this,'${name}')"><span class="sc-top"><span class="sc-name">${name}</span><span class="sc-pri" style="background:${sc.color}">${sc.pri}</span></span><span class="sc-meta">${sc.meta}</span></button>`).join('')}</div></div></div>`}
+function logRow(l){return `<div class="log"><time>${l[0]}</time><span class="src">${l[1]}</span><span class="msg">${l[2]}</span></div>`}
+function loadScenario(btn,name){
+ const card=btn.closest('.siem-card'),sc=SCENARIOS[name];
+ card.querySelectorAll('.scenario').forEach(b=>b.classList.toggle('on',b===btn));
+ card.querySelector('.siem-query').value=sc.query;
+ card.querySelector('.siem-logs').innerHTML=sc.logs.map(l=>logRow(l)).join('');
+ const firstStep=card.querySelector('.workflow button');if(firstStep)workflow(firstStep,0,true);
+ toast(name+' scenario loaded — '+sc.pri+' · logs updated');
+}
+function runSiemQuery(btn){
+ const card=btn.closest('.siem-card'),q=card.querySelector('.siem-query').value.trim();
+ const active=card.querySelector('.scenario.on .sc-name');
+ const sc=SCENARIOS[active?active.textContent:'Phishing'];
+ const terms=q.toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2&&!['source','event','user','process','action','status','risk','signin'].includes(t));
+ const hits=sc.logs.filter(l=>terms.some(t=>(l[1]+' '+l[2]).toLowerCase().includes(t)));
+ card.querySelector('.siem-logs').innerHTML=(hits.length?hits:sc.logs).map(l=>logRow(l)).join('');
+ toast(hits.length?('Query returned '+hits.length+' matching log(s)'):'Query ran — showing full scenario timeline');
+}
+function simulatorHTML(){return `
+ <div class="sim-head"><div><h2>SOC Operations Simulator</h2><small>100 realistic incidents &nbsp;·&nbsp; SIEM Explorer &nbsp;·&nbsp; EDR &nbsp;·&nbsp; Email &amp; Identity &nbsp;·&nbsp; Incident reporting</small></div>
+ <div style="display:flex;gap:12px"><button class="btn ghost" onclick="go('queue')">Incident Library</button><button class="btn cyan" onclick="toast('Shift started — triage the P1 phishing incident first')">▶&nbsp; Start Shift</button></div></div>
 
-/* Toast */
-let toastTimer;
-function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",4200);}
+ <div class="sim-kpis">${[['SCENARIOS','100','Realistic incidents'],['OPEN INCIDENTS','12','3 critical · 4 high'],['SIEM ALERTS','48','Last 24 hours'],['MONITORED ASSETS','5,052','Monitored endpoints'],['COMPLETED','0','Attempts submitted'],['YOUR LEVEL','L1','SOC Analyst Trainee']].map(k=>`<div class="kpi" style="border-top:0"><label>${k[0]}</label><div class="v">${k[1]}</div><small>${k[2]}</small></div>`).join('')}</div>
 
-/* Sparklines + bandwidth */
-document.querySelectorAll(".spark").forEach(cv=>{
-  const pts=cv.dataset.points.split(",").map(Number),ctx=cv.getContext("2d");
-  cv.width=cv.offsetWidth||180;cv.height=28;
-  const min=Math.min(...pts),max=Math.max(...pts),range=(max-min)||1;
-  ctx.strokeStyle=cv.classList.contains("green")?"#3ecf6e":cv.classList.contains("amber")?"#e8a33d":"#c94f52";
-  ctx.lineWidth=2;ctx.beginPath();
-  pts.forEach((p,i)=>{const x=i*(cv.width-6)/(pts.length-1)+3,y=cv.height-4-((p-min)/range)*(cv.height-9);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
-  ctx.stroke();
-});
-[42,58,48,66,54,76,62,50,68,44,60,72].forEach((h,i)=>{
-  const b=document.createElement("div");b.className="bar"+(i%2?" red":"");b.style.height=h+"%";b.title="Check "+(i+1);$("bandwidthBars").appendChild(b);
-});
+ <div class="sim-row progress-row">
+  <div class="panel sim-panel"><header><div><h3>Shift Progress</h3><small>Triage → Investigate → Contain → Report</small></div></header>
+   <div class="body"><div class="progress"><b>Guided shift</b><div class="track"><i></i></div><span class="small">Step 1 of 4 · Triage</span></div>
+   <p class="small" style="margin:12px 0 0">Start a guided shift or pick any incident from the Priority Incident Queue below.</p></div></div>
+  <div class="panel sim-panel"><header><div><h3>Response SLA</h3><small>Target response time by priority</small></div></header>
+   <div class="body"><div class="sla-list">
+    <div class="rowline"><span><span class="pri p1">P1</span>&nbsp; Critical</span><span class="sla">15 min</span></div>
+    <div class="rowline"><span><span class="pri p2">P2</span>&nbsp; High</span><span class="sla">1 hr</span></div>
+    <div class="rowline"><span><span class="pri p3">P3</span>&nbsp; Medium</span><span class="sla">4 hr</span></div>
+   </div></div></div>
+ </div>
 
-/* Devices + alerts rendering */
-function deviceRow(d){return `<tr><td><span class="status-dot"></span>${d.name}</td><td>${d.ip}</td><td class="online">${d.status}</td><td><button class="chip" onclick="toast('Device ${d.ip} is online. Confirm this device is known and trusted.')">Check</button></td></tr>`;}
-function renderDevices(){
-  const q=($("deviceSearch").value||"").toLowerCase(),f=$("deviceFilter").value;
-  const rows=DEVICES.filter(d=>(f==="all"||d.name===f)&&(d.name.toLowerCase().includes(q)||d.ip.includes(q)));
-  $("deviceTable").innerHTML=rows.map(deviceRow).join("")||`<tr><td colspan="4" class="muted">No device matches your filter.</td></tr>`;
-  $("deviceCount").textContent=`Showing ${rows.length} identified device(s). Total online: ${DATA.devicesOnline}.`;
-}
-$("deviceSearch").addEventListener("input",renderDevices);
-$("deviceFilter").addEventListener("change",renderDevices);
-$("overviewDevices").innerHTML=`<table><thead><tr><th>DEVICE</th><th>IP ADDRESS</th><th>STATUS</th></tr></thead><tbody>${DEVICES.slice(0,6).map(d=>`<tr><td><span class="status-dot"></span>${d.name}</td><td>${d.ip}</td><td class="online">${d.status}</td></tr>`).join("")}</tbody></table><p class="muted">New device? Alert me instantly</p>`;
-function alertHTML(a){
-  const cls=a.severity==="MEDIUM"?"amber":a.severity==="HIGH"?"red":"green";
-  return `<div class="alert-row"><span class="badge ${cls}">${a.severity}</span><div><b>${a.title}</b><p>${a.detail}</p></div></div>`;
-}
-function renderAlerts(){
-  const q=($("alertSearch").value||"").toLowerCase(),f=$("alertFilter").value;
-  const rows=ALERTS.filter(a=>(f==="all"||a.severity===f)&&(a.title.toLowerCase().includes(q)||a.detail.toLowerCase().includes(q)));
-  $("alertList").innerHTML=rows.map(alertHTML).join("")||`<p class="muted">No alert matches your filter.</p>`;
-}
-$("alertSearch").addEventListener("input",renderAlerts);
-$("alertFilter").addEventListener("change",renderAlerts);
-$("overviewAlerts").innerHTML=ALERTS.map(alertHTML).join("");
-renderDevices(); renderAlerts();
+ <div class="sim-row three">
+  <div class="panel sim-panel"><header><div><h3>Priority Incident Queue</h3><small>12 open · 3 critical · 4 high</small></div><a href="#" onclick="go('queue');return false" style="color:var(--cyan);font-size:14px;font-weight:800;text-decoration:none">View queue →</a></header>
+   <div class="body">${INCIDENTS.map((x,i)=>`<button class="incident searchable ${i==0?'sel':''}" onclick="selectIncident(this,'${x[1]}')"><span class="pri ${x[0].toLowerCase()}">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}</div></div>
 
-/* Global search */
-const searchInput=$("globalSearch"),searchResults=$("searchResults");
-searchInput.addEventListener("input",()=>{
-  const q=searchInput.value.trim().toLowerCase();
-  if(!q){searchResults.style.display="none";return;}
-  const dev=DEVICES.filter(d=>d.name.toLowerCase().includes(q)||d.ip.includes(q));
-  const al=ALERTS.filter(a=>a.title.toLowerCase().includes(q)||a.detail.toLowerCase().includes(q)||a.severity.toLowerCase().includes(q));
-  let html=dev.map(d=>`<button data-search-page="devices"><b>${d.name}</b> · ${d.ip}<small>Device · ${d.status}</small></button>`).join("");
-  html+=al.map(a=>`<button data-search-page="alerts"><b>${a.title}</b><small>Alert · ${a.severity} · ${a.detail}</small></button>`).join("");
-  searchResults.innerHTML=html||`<button disabled>No device or alert matches “${searchInput.value}”.</button>`;
-  searchResults.style.display="block";
-  searchResults.querySelectorAll("[data-search-page]").forEach(b=>b.addEventListener("click",()=>{
-    gotoPage(b.dataset.searchPage);
-    if(b.dataset.searchPage==="devices"){$("deviceSearch").value=searchInput.value;renderDevices();}
-    if(b.dataset.searchPage==="alerts"){$("alertSearch").value=searchInput.value;renderAlerts();}
-    searchResults.style.display="none";
-  }));
-});
-document.addEventListener("click",e=>{if(!e.target.closest(".search-wrap"))searchResults.style.display="none";});
+  <div class="panel sim-panel"><header><div><h3>Severity Distribution</h3><small>Open incidents by priority</small></div></header>
+   <div class="body">${[['P1 Critical',82,'#dc2626',3],['P2 High',94,'#e07b00',4],['P3 Medium',72,'#eab308',3],['P4 Low',48,'#0a58ca',2],['P5 Info',4,'#cbd8e6',0]].map(s=>`<div class="sev"><span>${s[0]}</span><span class="bar"><i style="width:${s[1]}%;background:${s[2]}"></i></span><b>${s[3]}</b></div>`).join('')}
+   <p class="small" style="margin-top:14px">Total open incidents: <b>12</b> · Completed attempts: <b>0</b></p></div></div>
 
-/* Maps — Esri satellite + Esri city, no API key */
-let overviewMap=null,largeMap=null,overviewLayers=null,largeLayers=null;
-function makeLayers(){
-  return{
-    satellite:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Esri Satellite",maxZoom:18}),
-    city:L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Esri Streets",maxZoom:18})
-  };
-}
-function addRoutes(map){
-  const home=[34.0151,71.5249];
-  [[51.5,-0.12],[35.68,139.69],[1.35,103.82],[43.9,-120.5]].forEach(c=>{
-    L.polyline([home,[c[0],c[1]]],{color:"#e05252",weight:2}).addTo(map);
-  });
-}
-function setLayer(layer){
-  currentLayer=layer;localStorage.setItem("socMapLayer",layer);
-  document.querySelectorAll(".map-toggle button").forEach(b=>b.classList.toggle("active",b.dataset.layer===layer));
-  $("settingMap").value=layer;
-  if(overviewMap&&overviewLayers){Object.values(overviewLayers).forEach(l=>overviewMap.removeLayer(l));overviewLayers[layer].addTo(overviewMap);}
-  if(largeMap&&largeLayers){Object.values(largeLayers).forEach(l=>largeMap.removeLayer(l));largeLayers[layer].addTo(largeMap);}
-}
-document.querySelectorAll(".map-toggle button").forEach(b=>b.addEventListener("click",()=>setLayer(b.dataset.layer)));
-function initOverviewMap(){
-  if(overviewMap||!window.L)return;
-  overviewLayers=makeLayers();
-  overviewMap=L.map("mapOverview",{scrollWheelZoom:true}).setView([34.0151,71.5249],4);
-  overviewLayers[currentLayer].addTo(overviewMap);addRoutes(overviewMap);
-  [100,400,1000].forEach(ms=>setTimeout(()=>overviewMap&&overviewMap.invalidateSize(),ms));
-}
-initOverviewMap();
-window.addEventListener("load",()=>{initOverviewMap();if(overviewMap)overviewMap.invalidateSize();});
-window.addEventListener("resize",()=>{if(overviewMap)overviewMap.invalidateSize();if(largeMap)largeMap.invalidateSize();});
-function initLargeMap(){
-  if(largeMap||!window.L)return;
-  largeLayers=makeLayers();
-  largeMap=L.map("mapLarge").setView([34.0151,71.5249],4);
-  largeLayers[currentLayer].addTo(largeMap);addRoutes(largeMap);[100,400,1000].forEach(ms=>setTimeout(()=>largeMap&&largeMap.invalidateSize(),ms));
-}
-setLayer(currentLayer);
+  <div class="panel sim-panel"><header><div><h3>Security Monitoring</h3><small>Tool coverage</small></div></header>
+   <div class="body">${['Endpoint telemetry (EDR)','Email gateway','Network traffic','Authentication / Identity','Cloud audit / SIEM'].map(m=>`<div class="monitor-row"><span><span class="on">●</span>&nbsp; ${m}</span><button class="inspect" onclick="toast('Inspecting ${m}')">Inspect</button></div>`).join('')}</div></div>
+ </div>
 
-/* AI analyst — dashboard data only, English / Roman Urdu / Urdu */
-function aiAnswer(raw){
-  const q=(raw||"").toLowerCase();
-  const has=(...words)=>words.some(w=>q.includes(w));
-  if(has("report","رپورٹ","mukammal","documentation","دستاویز"))
-    return `Professional SOC report is ready on the Reports page.\nVerdict: ${DATA.verdict} · Threat: ${DATA.threat} · Alerts: ${DATA.alerts}\nDevices: ${DATA.devicesOnline} · Failed logins: ${DATA.failed} · Firewall: ${DATA.firewall}\nPress “Generate report”, then download SOC_AI_Report.txt.`;
-  if(has("wifi","wi-fi","mehfooz","safe","secure","محفوظ"))
-    return `Wi-Fi assessment: ${DATA.devicesOnline} devices online, ${DATA.newDevices} new device, firewall ${DATA.firewall}, ${DATA.failed} failed logins.\nVerdict: ${DATA.verdict}. No attack evidence, but confirm every connected device is yours because threat level is ${DATA.threat}.`;
-  if(has("device","kitne","کتنے","connected"))
-    return `${DATA.devicesOnline} devices are online on Wi-Fi and ${DATA.newDevices} new device joined.\nIdentified devices include Router ${DATA.gateway} and phones/devices at ${DEVICES.slice(1).map(d=>d.ip).join(", ")}.\nAction: review the Devices page and remove anything unknown.`;
-  if(has("slow","speed","download","upload","ping","internet","سست"))
-    return `Download is ${DATA.download} Mbps, upload ${DATA.upload} Mbps, ping ${DATA.ping} ms and packet loss ${DATA.packetLoss}%.\nUpload showing 0 can mean the speed-test endpoint was blocked; it is not proof that real upload is zero.\nWith ${DATA.devicesOnline} devices online, check heavy downloads/streaming first, then restart the router if ping stays high.`;
-  if(has("threat","khatra","خطرہ","risk","attack","hamla"))
-    return `Threat level: ${DATA.threat}. AI verdict: ${DATA.verdict}.\nEvidence: ${DATA.failed} failed logins, firewall ${DATA.firewall}, no risky ports, ${DATA.alerts} medium alert for many devices.\nNo brute-force or intrusion evidence in the current data. Keep monitoring and verify the device list.`;
-  if(has("firewall","port","ports"))
-    return `Firewall is ${DATA.firewall} on all profiles.\nOpen listening ports: ${DATA.ports}.\nNo risky ports were flagged. Review unknown listening ports as SOC practice, especially anything you do not recognise.`;
-  if(has("login","logins","password"))
-    return `Failed logins in 24h: ${DATA.failed}. Successful logins in 24h: ${DATA.successful}.\nAuthentication log is clean — no brute-force evidence.`;
-  if(has("health","cpu","ram","disk","system","pc"))
-    return `System health: CPU ${DATA.cpu}%, RAM ${DATA.ram}%, Disk C: ${DATA.disk}%, uptime ${DATA.uptime}.\nRAM is the highest value — close heavy browser tabs before running Kali or other labs.`;
-  if(has("alert","alerts"))
-    return `There is ${DATA.alerts} medium alert and 0 high alerts.\nMedium: Many devices — ${DATA.devicesOnline} devices on Wi-Fi.\nInfo: no failed logins; no risky ports open.`;
-  if(has("check first","pehle","پہلے","summary","overview","status","halat"))
-    return `Check this first: confirm all ${DATA.devicesOnline} Wi-Fi devices are known.\nThen confirm firewall stays ${DATA.firewall}, failed logins stay ${DATA.failed}, and no new device joins.\nCurrent verdict: ${DATA.verdict} · Threat: ${DATA.threat} · Download ${DATA.download} Mbps · Ping ${DATA.ping} ms.`;
-  return `I answer only from this dashboard's data, so I cannot answer outside questions.\nAsk me about: Wi-Fi safety, devices, speed/ping, threat, firewall/ports, logins, system health, alerts, or “mukammal report banao”.`;
-}
-function askOverview(){
-  const q=$("overviewAsk").value.trim();if(!q)return;
-  const box=$("overviewAnswer");box.textContent=aiAnswer(q);box.style.display="block";
-}
-$("overviewAskBtn").addEventListener("click",askOverview);
-$("overviewAsk").addEventListener("keydown",e=>{if(e.key==="Enter")askOverview();});
-function addMsg(text,who){
-  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;$("chat").appendChild(d);
-  $("chat").scrollTop=$("chat").scrollHeight;
-}
-function askAI(q){
-  q=(q||$("aiAsk").value).trim();if(!q)return;
-  addMsg(q,"user");addMsg(aiAnswer(q),"ai");$("aiAsk").value="";
-}
-$("aiAskBtn").addEventListener("click",()=>askAI());
-$("aiAsk").addEventListener("keydown",e=>{if(e.key==="Enter")askAI();});
-document.querySelectorAll(".ask-chip").forEach(chip=>chip.addEventListener("click",()=>{
-  const q=chip.dataset.question||chip.textContent.trim();
-  if(chip.closest("#page-overview")){$("overviewAsk").value=q;askOverview();}
-  else askAI(q);
-}));
-addMsg("Assalam-o-Alaikum Abdur Rehman Khalil. I am your AI Security Analyst. Ask me about Wi-Fi safety, devices, threat, speed, firewall, logins, system health, or say “mukammal report banao”.","ai");
+ <div class="sim-row siem-row siem-card">${siemHTML()}</div>
 
-/* Reports */
-let lastReport="",reportCount=0;
-function buildReport(){
-  const now=new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  return `AI SOC ANALYST L1 - LIVE DASHBOARD REPORT
-Analyst: Abdur Rehman Khalil, Peshawar | ${now}
-Verdict: ${DATA.verdict} | Threat Level: ${DATA.threat} | Alerts: ${DATA.alerts}
-Status: ALL SYSTEMS NORMAL
-Download ${DATA.download} Mbps | Upload ${DATA.upload} Mbps | Ping ${DATA.ping} ms | Packet loss ${DATA.packetLoss}%
-Devices: ${DATA.devicesOnline} (new: ${DATA.newDevices}) | Active sessions: ${DATA.sessions}
-Failed logins 24h: ${DATA.failed} | Successful logins 24h: ${DATA.successful} | Firewall: ${DATA.firewall}
-CPU ${DATA.cpu}% | RAM ${DATA.ram}% | Disk ${DATA.disk}% | Uptime ${DATA.uptime}
-Gateway ${DATA.gateway} | This PC ${DATA.pcIp} | Google ${DATA.googleIp}
-Open listening ports: ${DATA.ports}
-Risky ports: none
-
-DEVICES:
-${DEVICES.map(d=>`- ${d.name} | ${d.ip} | ${d.status}`).join("\n")}
-
-FINDINGS:
-- [INFO] No failed logins: Clean authentication log
-- [MED] Many devices: ${DATA.devicesOnline} devices on Wi-Fi
-- [INFO] No risky ports open: Listening ports look normal
-
-RECOMMENDED ACTIONS:
-1. Review the device list, remove unknown devices
-2. Keep firewall on and monitor for new devices
-3. Re-check failed logins and open ports daily
-
-Report generated from Home SOC Dashboard monitoring data.`;
+`}
+$('#simulatorBlock').innerHTML=simulatorHTML();
+$('#simulatorFull').innerHTML=simulatorHTML();
+function selectIncident(el,name){el.parentElement.querySelectorAll('.incident').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');toast('Selected: '+name)}
+function workflow(btn,i,silent){
+ const card=btn.closest('.siem-card');
+ card.querySelectorAll('.workflow button').forEach((b,j)=>{
+  b.classList.toggle('on',j===i);b.classList.toggle('done',j<i);
+  b.querySelector('.wf-state').textContent=j<i?'Done':(j===i?'Current':'Pending');
+  b.querySelector('.wf-num').textContent=j<i?'✓':(j+1);
+ });
+ card.querySelector('.wf-detail').innerHTML=WORKFLOW[i].detail;
+ if(!silent)toast('Workflow step '+(i+1)+' of 4: '+WORKFLOW[i].name);
 }
-function generateReport(goToReports){
-  lastReport=buildReport();reportCount++;
-  $("reportBox").textContent=lastReport;
-  const hist=$("reportHistory");
-  if(reportCount===1)hist.innerHTML="";
-  const row=document.createElement("div");row.className="kv";
-  row.innerHTML=`<span>Report #${reportCount} · ${new Date().toLocaleTimeString("en-GB")}</span><b>${DATA.verdict} · ${DATA.threat}</b>`;
-  hist.prepend(row);
-  toast("Professional SOC report generated.");
-  if(goToReports)gotoPage("reports");
-  return lastReport;
-}
-$("generateReportBtn").addEventListener("click",()=>generateReport(false));
-$("reportChip").addEventListener("click",()=>generateReport(true));
-$("aiReportBtn").addEventListener("click",()=>generateReport(true));
-$("downloadReportBtn").addEventListener("click",()=>{
-  if(!lastReport)generateReport(false);
-  const blob=new Blob([lastReport],{type:"text/plain"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SOC_AI_Report.txt";a.click();
-  URL.revokeObjectURL(a.href);toast("SOC_AI_Report.txt downloaded.");
-});
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)}
 
-/* Settings — accent colour dropdown: Portfolio Blue dark blue/cyan is the default */
-const accentDropdown=$("accentDropdown"),accentBar=$("accentBar"),accentList=$("accentList");
-const swatches=[...document.querySelectorAll(".swatch")];
-const defaultSwatch=swatches.find(s=>s.dataset.name==="Portfolio Blue")||swatches[0];
-function closeAccentList(){
-  accentList.hidden=true;
-  accentDropdown.classList.remove("open");
-  accentBar.setAttribute("aria-expanded","false");
+/* Sub pages */
+const PAGES={
+ devices:['Devices',`<p class="small">13 devices online · identified devices from the ARP list</p><table><tr><th>DEVICE</th><th>IP ADDRESS</th><th>STATUS</th></tr>${DEVICES.map(d=>`<tr class="searchable"><td>● ${d[0]}</td><td>${d[1]}</td><td class="on">Online</td></tr>`).join('')}</table><p class="small">Showing ${DEVICES.length} identified device(s). Total online: 13.</p>`],
+ alerts:['Alerts',`<p class="small">Recent events · AI Level-1 triage · verdict MONITOR</p>${[['INFO','No failed logins','Clean authentication log · live',''],['MEDIUM','Many devices','13 devices on Wi-Fi · live','med'],['INFO','No risky ports open','Listening ports look normal · live','']].map(a=>`<div class="alert searchable"><span class="badge ${a[3]}">${a[0]}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}`],
+ map:['Network Map',`<div class="mapwrap"><img src="map.jpg" style="height:520px"><span class="pin"><i></i>Peshawar</span><span class="credit">Esri Satellite</span></div><div class="stats"><div><label>HOME</label><b>Peshawar, Pakistan</b></div><div><label>GATEWAY</label><b>192.168.1.1</b></div><div><label>DNS</label><b>8.8.8.8</b></div><div><label>PACKET LOSS</label><b>0%</b></div><div><label>SESSIONS</label><b>23</b></div></div>`],
+ ai:['AI Analyst',`<p class="small">Level-1 Security Operations · Analyst Assistant · answers from dashboard data</p><div class="verdict"><b>Assessment: MONITOR</b><br>13 connected assets · firewall active · 0 failed logins (24h) · threat Medium</div><div class="steps">${AI_BUTTONS.map((b,i)=>`<button class="step${b.report?' report':''}" onclick="go('overview');${b.report?'generateIncidentReport()':'showAIAnswer('+i+')'}"><span>${i+1}</span>${b.label}<small>${b.tag}</small></button>`).join('')}</div>`],
+ queue:['Incident Queue',`<p class="small">12 open incidents · 3 critical · 4 high</p>${INCIDENTS.map(x=>`<button class="incident searchable" onclick="go('simulator')"><span class="pri ${x[0].toLowerCase()}">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join('')}`],
+ siem:['SIEM Explorer',`<p class="small">Investigation workflow and practice scenarios for Level-1 analyst training.</p><div class="sim-row siem-row siem-card" style="margin-top:18px">${siemHTML()}</div>`],
+ endpoint:['Endpoint Security',`<p class="small">EDR telemetry · 5,052 monitored assets</p><table><tr><th>ENDPOINT</th><th>STATUS</th><th>NOTE</th></tr><tr><td>WS-FINANCE-01</td><td style="color:var(--red);font-weight:800">Alert</td><td>Suspicious attachment opened</td></tr><tr><td>WS-HR-04</td><td class="on">Healthy</td><td>No detections</td></tr><tr><td>SRV-FILE-01</td><td class="on">Healthy</td><td>No detections</td></tr></table>`],
+ email:['Email Security',`<p class="small">Email gateway · phishing training</p><table><tr><th>MESSAGE</th><th>VERDICT</th><th>ACTION</th></tr><tr><td>Invoice attachment — finance user</td><td style="color:var(--red);font-weight:800">Malicious</td><td>Quarantine + reset password</td></tr><tr><td>Password expiry notice</td><td style="color:var(--amber);font-weight:800">Suspicious</td><td>Check sender domain</td></tr></table>`],
+ threat:['Threat Intelligence',`<p class="small">Indicators from the training scenarios</p><table><tr><th>INDICATOR</th><th>TYPE</th><th>CONFIDENCE</th></tr><tr><td>newly-registered domain</td><td>DNS</td><td>Medium</td></tr><tr><td>185.x.x.x:4444</td><td>Outbound IP</td><td>High</td></tr></table>`],
+ incidents:['Incident Reports',`<p class="small">Professional incident reporting practice · completed attempts: 0</p><p>Complete a simulator shift — Triage → Investigate → Contain → Report — and your incident report will be documented here.</p><button class="btn" onclick="go('simulator')">▶ Start Shift</button>`],
+ reports:['Reports',`<p class="small">Professional Level-1 documentation from dashboard values</p><button class="btn" onclick="downloadReport()">Download SOC_AI_Report.txt</button><pre id="report">AI SOC ANALYST L1 - LIVE DASHBOARD REPORT
+Analyst: Abdur Rehman Khalil, Peshawar
+Verdict: MONITOR | Threat Level: Medium
+
+Download 16.5 Mbps | Ping 48 ms | Loss 0%
+Devices: 13 | Active sessions: 23
+Failed logins 24h: 0 | Firewall: On
+CPU 10% | RAM 80% | Disk 45%
+
+FINDINGS
+[INFO] No failed logins
+[MEDIUM] Many devices: 13 on Wi-Fi
+[INFO] No risky ports open</pre>`],
+ settings:['Settings',`<p class="small">Saved in this browser.</p><table><tr><th>SETTING</th><th>VALUE</th></tr>
+ <tr><td>Accent colour</td><td><select onchange="toast('Accent: '+this.value)"><option>Navy Blue / White (final)</option><option>Portfolio Blue</option><option>Solid Maroon</option></select></td></tr>
+ <tr><td>Default map</td><td><select><option>Satellite</option><option>City / Route</option></select></td></tr>
+ <tr><td>Report format</td><td>SOC Level-1 · SOC_AI_Report.txt</td></tr></table>`]
+};
+function downloadReport(){const b=new Blob([document.getElementById('report').textContent],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='SOC_AI_Report.txt';a.click()}
+function go(page){
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ if(page==='overview'){$('#page-overview').classList.add('active');$('#title').textContent='Home SOC Dashboard'}
+ else if(page==='simulator'){$('#page-simulator').classList.add('active');$('#title').textContent='SOC Simulator'}
+ else{const d=PAGES[page];$('#generic').innerHTML='<h2>'+d[0]+'</h2>'+d[1];$('#page-generic').classList.add('active');$('#title').textContent=d[0]}
+ window.scrollTo({top:0});
 }
-function openAccentList(){
-  accentList.hidden=false;
-  accentDropdown.classList.add("open");
-  accentBar.setAttribute("aria-expanded","true");
-}
-accentBar.addEventListener("click",()=>{
-  if(accentList.hidden)openAccentList();else closeAccentList();
-});
-document.addEventListener("click",e=>{
-  if(!accentDropdown.contains(e.target))closeAccentList();
-});
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&!accentList.hidden){closeAccentList();accentBar.focus();}
-});
-function applyAccent(s,save,announce){
-  swatches.forEach(x=>{const on=x===s;x.classList.toggle("active",on);x.setAttribute("aria-pressed",on?"true":"false");x.setAttribute("aria-selected",on?"true":"false");});
-  document.documentElement.style.setProperty("--accent",s.dataset.accent);
-  document.documentElement.style.setProperty("--accent2",s.dataset.accent2);
-  document.documentElement.style.setProperty("--on-accent",s.dataset.onAccent||"#ffffff");
-  $("accentBarDot").style.background=s.dataset.accent;
-  $("accentBarName").textContent=s.dataset.name;
-  $("accentBarHex").textContent=s.dataset.accent.toUpperCase()+(s===defaultSwatch?" · Default":"")+" — click to change";
-  if(save){
-    localStorage.setItem("socAccent",s.dataset.accent);
-    localStorage.setItem("socAccent2",s.dataset.accent2);
-    localStorage.setItem("socAccentName",s.dataset.name);
-    localStorage.setItem("socOnAccent",s.dataset.onAccent||"#ffffff");
-  }
-  if(announce)toast("Accent colour: "+s.dataset.name+" (saved).");
-}
-swatches.forEach(s=>s.addEventListener("click",()=>{applyAccent(s,true,true);closeAccentList();accentBar.focus();}));
-let savedAccent=localStorage.getItem("socAccent");
-let savedAccentName=localStorage.getItem("socAccentName");
-if(savedAccent==="#800000"||savedAccentName==="Solid Maroon"){savedAccent=null;savedAccentName=null;localStorage.removeItem("socAccent");localStorage.removeItem("socAccent2");localStorage.removeItem("socAccentName");localStorage.removeItem("socOnAccent");}
-const initialSwatch=swatches.find(s=>s.dataset.accent===savedAccent)||swatches.find(s=>s.dataset.name===savedAccentName)||defaultSwatch;
-applyAccent(initialSwatch,false,false);
-closeAccentList();
-$("settingMap").addEventListener("change",e=>{setLayer(e.target.value);toast("Default map updated.");});
-function bindSwitch(id,fn){const el=$(id);el.addEventListener("click",()=>{el.classList.toggle("on");fn(el.classList.contains("on"));});}
-bindSwitch("settingCompact",on=>{document.body.classList.toggle("compact",on);toast(on?"Compact layout on.":"Compact layout off.");});
-bindSwitch("settingNotify",on=>toast(on?"New-device notifications on.":"New-device notifications off."));
-$("testNotifyBtn").addEventListener("click",()=>{
-  if($("settingNotify").classList.contains("on"))toast("Test alert: new-device notifications are working.");
-  else toast("Notifications are off. Turn them on in Settings first.");
-});
-</script>
-</body>
-</html>
+document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>go(n.dataset.page)));
+$('#search').addEventListener('input',e=>{const q=e.target.value.toLowerCase();
+ document.querySelectorAll('.searchable').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'':'none')});
+$('#date').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+</script></body></html>
